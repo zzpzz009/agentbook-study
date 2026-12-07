@@ -170,7 +170,7 @@
   var busy = false, syncTimer = null, noteTimer = null, retryTimer = null;
   function pushSoon(now) {
     if (!configured()) {
-      if (hasToken()) setMsg('本机已经记下这一笔，但还没绑定私有 Gist：填地址或点「新建私有 Gist」就会立刻同步。');
+      if (hasToken()) setMsg('本机已经记下这一笔，正在自动绑定私有 Gist（有就找到，没有就新建）…');
       paintSync();
       return;
     }
@@ -181,7 +181,7 @@
   }
   function syncNow(silent) {
     if (!hasToken()) { C.perr = '还没保存 token：先粘 token 再点「保存到本机」。'; C.state = 'err'; paintSync(); return Promise.resolve('notoken'); }
-    if (!hasGist()) { C.perr = '还没有私有 Gist：点「新建私有 Gist」，或把另一台设备的 Gist 地址填进来。'; C.state = 'err'; paintSync(); return Promise.resolve('nogist'); }
+    if (!hasGist()) { C.perr = '正在自动绑定私有 Gist（有就找到，没有就新建）…'; C.state = 'err'; paintSync(); bindOrCreate(); return Promise.resolve('nogist'); }
     if (!w.fetch) { C.lastErr = '这个浏览器不支持自动同步'; C.state = 'err'; paintSync(); return Promise.resolve('nofetch'); }
     if (busy) return Promise.resolve('busy');
     busy = true; C.state = 'syncing'; C.perr = ''; paintSync();
@@ -240,6 +240,33 @@
       return 'err';
     });
   }
+  var GISTDESC = 'Agent 工程学习进度';
+  function bindOrCreate() {
+    if (!storeOk) { setMsg('这台设备不允许网页存数据，token 存不下来。'); return Promise.resolve('storage'); }
+    if (!hasToken()) { C.perr = '先填 token 并点「保存到本机」。'; C.state = 'err'; paintSync(); setMsg(C.perr); return Promise.resolve('notoken'); }
+    if (hasGist()) return syncNow();
+    if (!w.fetch) { setMsg('这个浏览器不支持自动同步'); return Promise.resolve('nofetch'); }
+    C.state = 'syncing'; C.perr = ''; paintSync();
+    setMsg('正在你的 GitHub 账号里找已有的「' + GISTDESC + '」Gist…');
+    return req('GET', '/gists?per_page=100', null, false).then(function (list) {
+      var hit = null;
+      (list || []).forEach(function (g) {
+        if (g && g.description && String(g.description).indexOf(GISTDESC) >= 0 && (!hit || (g.updated_at || '') > (hit.updated_at || ''))) hit = g;
+      });
+      if (hit) {
+        C.gistId = hit.id; C.lastErr = ''; saveCfg();
+        setMsg('找到已有的 Gist（' + (hit.public ? '注意：这个是 public' : 'secret 私有') + '），正在拉取并与本机合并…');
+        paintSync();
+        return syncNow();
+      }
+      setMsg('账号里还没有这个 Gist，正在新建一个私有的…'); paintSync();
+      return createGist();
+    }).catch(function (err) {
+      C.lastErr = (err && err.message) || '查找 Gist 失败'; C.perr = adviceFor(C.lastErr); C.state = 'err';
+      saveCfg(); setMsg('查不到已有 Gist（' + C.lastErr + '），试着直接新建：'); paintSync();
+      return createGist();
+    });
+  }
   function gistIdFrom(s) {
     s = String(s || '').trim(); if (!s) return '';
     if (/^(ghp_|github_pat_)/.test(s)) return '';
@@ -268,7 +295,7 @@
     out.push('自检 ' + VER + ' ｜ ' + timeOf(nowISO()));
     storeOk ? ok('本机存储可写（进度和 token 能存住）') : bad('本机存储不可写：隐私模式或浏览器限制，进度和 token 都会丢。请换 Chrome/Edge 直接打开，或改用线上页面。');
     hasToken() ? ok('token 已保存在本机（长度 ' + C.token.length + '，不显示内容）') : bad('还没有 token：粘贴后点「保存到本机」。');
-    hasGist() ? ok('已绑定私有 Gist ' + C.gistId) : bad('还没有 Gist：点「新建私有 Gist」，或填另一台设备那串 Gist 地址。');
+    hasGist() ? ok('已绑定私有 Gist ' + C.gistId) : bad('还没绑定 Gist：会自动找账号里同名的 Gist，找不到就新建一个私有 Gist。');
     if (!w.fetch) { bad('这个浏览器不支持 fetch，无法自动同步（本机记录仍可用）。'); return paintDiag(out); }
     if (!configured()) { bad('上面两条没齐，补齐后点「立即同步」。'); return paintDiag(out); }
     return req('GET', '/gists/' + C.gistId, null, false).then(function (g) {
@@ -300,7 +327,7 @@
     if (!storeOk) { txt = '这台设备不让网页存数据：进度和 token 都存不住，请换 Chrome/Edge 或改用线上页面'; cls = 'bad'; }
     else if (!hasToken() && !hasGist()) { txt = '第一步：填 token 并点「保存到本机」（本机已记 ' + doneCount() + ' 节，配置好会自动上传）'; }
     else if (!hasToken()) { txt = '还差 token：粘一个只勾 gists 读写的细粒度 token，点「保存到本机」'; cls = 'warn'; }
-    else if (!hasGist()) { txt = '还差私有 Gist：点「新建私有 Gist」，或把另一台设备的 Gist 地址填进去'; cls = 'warn'; }
+    else if (!hasGist()) { txt = '还差私有 Gist：正在自动绑定（有就找到，没有就新建）…点「立即同步」也能触发'; cls = 'warn'; }
     else if (C.state === 'syncing') { txt = '正在同步…'; cls = 'warn'; }
     else if (C.lastErr) { txt = '同步失败：' + C.lastErr + '｜' + (C.perr || ''); cls = 'bad'; }
     else if (C.dirty) { txt = '有未推送改动，正在自动补同步（点「立即同步」可以催一下）'; cls = 'warn'; }
@@ -488,7 +515,7 @@
       C.token = val; saveCfg(); tk.value = ''; tk.placeholder = '已保存 token（重新粘贴可替换）';
       C.perr = ''; C.state = '';
       if (hasGist()) { setMsg('token 已存在本机，正在同步…'); paintSync(); syncNow(); }
-      else { setMsg('token 已存在本机（只在这台设备）。正在新建一个私有 Gist…'); paintSync(); createGist(); }
+      else { setMsg('token 已存在本机（只在这台设备）。正在自动绑定你的私有 Gist（有就找到，没有就新建）…'); paintSync(); bindOrCreate(); }
     }
     if (t.id === 'createGist') createGist();
     if (t.id === 'selfCheck') selfCheck();
@@ -500,7 +527,7 @@
       C.gistId = id; C.lastErr = ''; C.perr = ''; saveCfg(); gi.dataset.touched = '1';
       setMsg('已绑定 Gist ' + id + '，正在同步…'); paintSync(); syncNow();
     }
-    if (t.id === 'syncNow') { setMsg(''); if (!hasGist()) { C.perr = '还没有私有 Gist：点「新建私有 Gist」或填地址。'; C.state = 'err'; paintSync(); setMsg(C.perr); return; } syncNow(); }
+    if (t.id === 'syncNow') { setMsg(''); if (!hasGist()) { setMsg('正在自动绑定私有 Gist（有就找到，没有就新建）…'); paintSync(); bindOrCreate(); return; } syncNow(); }
     if (t.id === 'forgetSync') {
       C.token = ''; C.gistId = ''; C.lastErr = ''; C.perr = ''; C.lastSync = ''; C.dirty = false; C.state = ''; C.lastMerge = null;
       saveCfg(); setMsg('已清除本机的 token 和 Gist 绑定（本机进度还在，也还能用同步码搬家）。'); paintSync();
@@ -530,7 +557,8 @@
   if (w.addEventListener) w.addEventListener('online', function () { if (C.dirty && configured()) syncNow(true); }, false);
   function boot() {
     render();
-    if (configured()) setTimeout(function () { if (C.dirty || !C.lastSync) syncNow(true); }, 1200);
+    if (hasToken() && !hasGist()) setTimeout(function () { bindOrCreate(); }, 900);
+    else if (configured()) setTimeout(function () { if (C.dirty || !C.lastSync) syncNow(true); }, 1200);
     setInterval(function () { if (C.dirty && configured()) syncNow(true); }, 60000);   /* 断网时留下来，联网自动补 */
   }
   if (d.readyState !== 'loading') boot(); else d.addEventListener('DOMContentLoaded', boot);
@@ -539,6 +567,6 @@
     markDone: markDone, finishReview: finishReview, code: code, merge: mergeCode, overwrite: overwrite,
     mergeRemote: mergeRemote, payload: payload, syncNow: syncNow, createGist: createGist, selfCheck: selfCheck,
     gistIdFrom: gistIdFrom, nextDue: nextDue, isDue: isDue, show: show, reveal: reveal, dateOf: dateOf,
-    adviceFor: adviceFor, setMsg: setMsg, pushSoon: pushSoon, doneCount: doneCount
+    adviceFor: adviceFor, setMsg: setMsg, pushSoon: pushSoon, doneCount: doneCount, bindOrCreate: bindOrCreate
   };
 })(window, document);
