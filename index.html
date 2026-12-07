@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#2f6df6">
+<meta name="description" content="Agent 工程学习入口：按 3.0 版目录排定的 46 个知识点，每个 30–40 分钟，含章节原文（GitHub）行号链接、自测两问与完成勾选；进度存在本机，可用同步码在手机与电脑之间手动对齐。">
+<title>Agent 工程学习入口 · 46 个知识点</title>
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#f5f6f8;color:#16181d;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+a{color:#2f6df6}
+.wrap{max-width:860px;margin:0 auto;padding:0 14px 96px}
+h1{font-size:20px;line-height:1.3;margin:0 0 6px}
+h2{font-size:16px;margin:0 0 2px}
+.sub{color:#6b7280;font-size:13px;margin:0}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(245,246,248,.94);backdrop-filter:blur(10px);border-bottom:1px solid #e3e5ea;padding:10px 14px}
+.topbar .inner{max-width:860px;margin:0 auto}
+.pbar{height:6px;background:#e3e5ea;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.pbar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f6df6,#19a56a);transition:width .25s}
+.pmeta{display:flex;justify-content:space-between;font-size:12px;color:#6b7280}
+.card{background:#fff;border:1px solid #e3e5ea;border-radius:14px;padding:14px;margin:12px 0}
+.hero{border:1px solid #cdd9f7;background:linear-gradient(180deg,#eef4ff,#fff)}
+.hero .lab{font-size:12px;color:#2f6df6;font-weight:600;letter-spacing:.02em}
+.hero .big{font-size:18px;font-weight:700;margin:4px 0 2px}
+.hero .meta{font-size:13px;color:#4b5563;margin:2px 0}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.badge{display:inline-block;font-size:12px;line-height:1.4;padding:2px 8px;border-radius:99px;background:#eef1f6;color:#4b5563;white-space:nowrap}
+.badge.kp{background:#eaf0fe;color:#2f6df6;font-weight:600;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.badge.time{background:#eafaf1;color:#12894f}
+.badge.opt{background:#fff4e5;color:#a15c00}
+.badge.ch{background:#f0eefe;color:#5b47c8}
+.badge.prereq{background:#f3f4f6;color:#6b7280}
+.badge.done{background:#e6f7ee;color:#12894f;font-weight:600}
+.kpcard{background:#fff;border:1px solid #e3e5ea;border-radius:14px;padding:13px 14px;margin:10px 0}
+.kpcard.is-done{border-color:#bfe6d2;background:#fbfefc}
+.kpcard.cur{border-color:#2f6df6;box-shadow:0 0 0 3px #e5edff}
+.kphead{display:flex;gap:8px;align-items:flex-start}
+.kphead .title{font-weight:650;font-size:15.5px;flex:1;min-width:0}
+.kphead .ord{flex:none;font-size:12px;color:#9aa1ad;font-variant-numeric:tabular-nums;padding-top:2px}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:8px 0 2px;font-size:13.5px}
+.dl dt{color:#8a919c;white-space:nowrap}
+.dl dd{margin:0;color:#31363d;overflow-wrap:anywhere}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button,a.btn{font:inherit;font-size:13.5px;border-radius:10px;border:1px solid #d6dae1;background:#fff;color:#1f2937;padding:7px 12px;cursor:pointer;text-decoration:none;display:inline-block}
+button:active{transform:translateY(1px)}
+.btn.go{border-color:#2f6df6;background:#2f6df6;color:#fff}
+.btn.ok{border-color:#12894f;background:#12894f;color:#fff}
+.btn.on{border-color:#bfe6d2;background:#e6f7ee;color:#12894f;font-weight:600}
+details.quiz{margin-top:8px;border-top:1px dashed #e3e5ea;padding-top:8px}
+details.quiz>summary{cursor:pointer;font-size:13.5px;color:#2f6df6;list-style:none}
+details.quiz>summary::-webkit-details-marker{display:none}
+details.quiz>summary::before{content:"▸ "}
+details.quiz[open]>summary::before{content:"▾ "}
+.q{margin:8px 0 0;font-size:14px}
+.q b{color:#6b7280;font-weight:600;font-size:12.5px}
+details.ans{margin:8px 0 0}
+details.ans>summary{cursor:pointer;font-size:13px;color:#8a919c}
+details.ans>summary::-webkit-details-marker{display:none}
+details.ans>summary::before{content:"对答案 "}
+.ans p{margin:6px 0 0;font-size:13.5px;color:#31363d;background:#f7f8fa;border-radius:8px;padding:8px 10px}
+.stage{margin:22px 0 6px;padding-top:6px;border-top:1px solid #e3e5ea}
+.stage .st-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.stage .st-cnt{font-size:12.5px;color:#6b7280;white-space:nowrap}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+textarea{width:100%;min-height:88px;margin-top:8px;border:1px solid #d6dae1;border-radius:10px;padding:10px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical}
+.note{font-size:12.5px;color:#6b7280}
+.footer{margin-top:26px;font-size:12.5px;color:#8a919c;line-height:1.7}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{padding:5px 10px;font-size:12.5px;border-radius:99px}
+.chips button.act{border-color:#2f6df6;background:#eaf0fe;color:#2f6df6;font-weight:600}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#16181d;color:#fff;font-size:13.5px;padding:10px 16px;border-radius:99px;opacity:0;pointer-events:none;transition:.2s;z-index:50}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (prefers-color-scheme:dark){
+body{background:#12141a;color:#e8eaee}
+.topbar{background:rgba(18,20,26,.94);border-color:#262b34}
+.card,.kpcard{background:#181b22;border-color:#262b34}
+.hero{border-color:#2b3a5e;background:linear-gradient(180deg,#171d2c,#181b22)}
+.kpcard.is-done{border-color:#24402f;background:#151c19}
+.badge{background:#232833;color:#aeb6c2}
+.badge.kp{background:#1d2740;color:#7ea6ff}
+.badge.time{background:#152a20;color:#5ad39a}
+.badge.ch{background:#241f3a;color:#b3a4ff}
+.badge.prereq{background:#232833;color:#8a919c}
+.kpcard.cur{box-shadow:0 0 0 3px #1c2947}
+.dl dd{color:#c5cbd5}
+.ans p{background:#1e222b;color:#c5cbd5}
+button,a.btn{background:#1b1f27;border-color:#2c313b;color:#e8eaee}
+.stage{border-color:#262b34}
+textarea{background:#12141a;color:#e8eaee;border-color:#2c313b}
+.chips button.act{background:#1d2740;color:#7ea6ff}
+.pbar{background:#262b34}
+.sub,.note,.footer,.stage .st-cnt,.pmeta{color:#8a919c}
+}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="inner">
+<div class="row" style="justify-content:space-between">
+<strong style="font-size:14px">Agent 工程学习入口</strong>
+<span class="note" id="curTag">—</span>
+</div>
+<div class="pbar"><i id="pbar"></i></div>
+<div class="pmeta"><span id="pcount">已完成 0 / 46</span><span id="ptime">本轮起点 KP01</span></div>
+</div></div>
+
+<div class="wrap">
+<div class="card hero" id="hero">
+<div class="lab">当前该学这一个</div>
+<div class="big" id="heroTitle">加载中…</div>
+<div class="meta" id="heroMeta"></div>
+<div class="actions">
+<a class="btn go" id="heroGo" href="#" target="_blank" rel="noopener">打开原文</a>
+<button class="btn ok" id="heroDone">标记学完</button>
+<button class="btn" id="heroQuiz">看自测</button>
+</div>
+</div>
+
+<div class="card">
+<h2>进度与同步</h2>
+<p class="sub">勾选只保存在当前浏览器。换设备时用同步码手动对齐：先在旧设备导出，复制这段码，到新设备粘贴导入。</p>
+<div class="tools">
+<button class="btn" id="btnExport">生成同步码</button>
+<button class="btn" id="btnCopy">复制同步码</button>
+<button class="btn" id="btnMerge">粘贴框内容：合并导入</button>
+<button class="btn" id="btnReplace">粘贴框内容：覆盖导入</button>
+<button class="btn" id="btnReset">清空本机进度</button>
+</div>
+<textarea id="syncBox" placeholder="同步码会显示在这里；也可以把别的设备导出的码粘贴到这里再点导入。"></textarea>
+<p class="note">合并导入只补不删，适合两台设备各学了一部分；覆盖导入会用这份码完全替换本机勾选。导入后会自动保存。</p>
+</div>
+
+<div class="card">
+<h2>筛选</h2>
+<div class="chips" id="filters">
+<button data-f="all" class="act">全部 46</button>
+<button data-f="todo">未完成</button>
+<button data-f="done">已完成</button>
+<button data-f="standalone">只看知识点</button>
+</div>
+<p class="note" id="filterNote">按学习序排列；编号 41–46 是按新增时间排的，不按章节顺序。每点建议 30–40 分钟。</p>
+</div>
+
+<div id="list"></div>
+
+<div class="footer">
+来源：李博杰《深入理解 AI Agent：设计原理与工程实践》开源仓库 <a href="https://github.com/bojieli/ai-agent-book" target="_blank" rel="noopener">github.com/bojieli/ai-agent-book</a>（Apache-2.0）；行锚按本机 2290708c（2026-12-04）取。本页仅做索引与链接，不含书中正文。学习计划依据 2026-12-07 版的 46 点清单，未增删知识点。<br>
+仓库里每章的 EXPERIMENT_LEDGER.md 是教程作者的实验验收台账，不是个人学习进度，别拿它当进度看。
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = [{"id":"KP01","o":1,"st":"A","ch":"第 1 章","file":"book/chapter1.md","line":7,"t":"Agent 三要素与 ReAct 循环","pre":"无","pos":"§现代 Agent L7、§观测空间与动作空间 L39、§ReAct 循环 L200–321","do":"读 L7–320；在 chapter1/context/main.py 找到循环体，把迭代上限改小重跑","vf":"画出循环五步并指出哪一步终止；看到 no_terminal_response 能说出是迭代上限","q1":"ReAct 循环里「思考」和「动作」缺一个会怎样？","q2":"什么情况下会撞上迭代上限？","a1":"只剩动作是盲试，只剩思考是空转不落地；交替才能用观察修正下一步。","a2":"模型反复调同一工具、或始终不给终止答案时撞上最大迭代数。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter1.md#L7","filepath":"book/chapter1.md"},{"id":"KP02","o":2,"st":"A","ch":"第 1 章","file":"book/chapter1.md","line":322,"t":"Harness 工程：五项功能与全书对应","pre":"KP01","pos":"§Harness 工程 L322–396、§从提示工程到 Graph 工程 L397、§五项功能 L586–607","do":"对照 chapter1/context 的 no_history 与 no_tool_results 两个消融臂复跑","vf":"说清约束、验证、纠正各是什么，并各举一个你项目里的例子","q1":"Harness 五项里哪三项决定能不能上生产？","q2":"为什么换更强的模型不能替代这三项？","a1":"约束、验证、纠正；前两项防错，第三项让它从错里回来。","a2":"模型升级提高单步质量，不提供状态管理、验证和回滚。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter1.md#L322","filepath":"book/chapter1.md"},{"id":"KP03","o":3,"st":"A","ch":"第 1 章","file":"book/chapter1.md","line":457,"t":"编排模式：工作流与自主","pre":"KP01","pos":"§编排模式 L457–548","do":"复跑 chapter1/image-gen-workflow，删掉改写节点只留原生出图","vf":"解释具体需求下工作流为什么反而失真","q1":"什么任务适合工作流、什么该交回模型自主？","q2":"「从提示工程到 Graph 工程」扩展的是哪一段工程范围？","a1":"输入明确、步骤稳定、要可复现的走工作流；需求模糊、边看边改的交给模型。","a2":"从单次提示扩展到上下文、工具与循环构成的整体结构。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter1.md#L457","filepath":"book/chapter1.md"},{"id":"KP04","o":4,"st":"B","ch":"第 2 章","file":"book/chapter2.md","line":41,"t":"API 上下文的四种消息角色","pre":"KP01","pos":"§Agent 如何调用 L41、§四种消息角色 L45–98","do":"在 chapter1/context 打印 messages，标出四种角色","vf":"说清 tool_calls 与 tool 消息怎么配对，少一条会出什么错","q1":"tool 消息与 assistant 的 tool_calls 是什么关系？","q2":"system 消息的位置会影响什么？","a1":"一条 tool_calls 对应多条 tool 消息，靠 tool_call_id 配对。","a2":"system 在最前且稳定才保住前缀缓存；插在中间会打断缓存。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter2.md#L41","filepath":"book/chapter2.md"},{"id":"KP05","o":5,"st":"B","ch":"第 2 章","file":"book/chapter2.md","line":99,"t":"多轮工具调用：核心循环","pre":"KP04","pos":"§带工具调用 L99–264","do":"uv run python chapter1/context/main.py --mode single","vf":"删一条 tool 结果，看模型重复调用同一工具","q1":"没有工具结果时模型为什么反复调用同一工具？","q2":"多轮循环的退出条件有哪几种？","a1":"它以为动作没执行于是重试，没有观察就无法收敛。","a2":"拿到终止答案、达到迭代上限、或抛不可恢复错误。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter2.md#L99","filepath":"book/chapter2.md"},{"id":"KP06","o":6,"st":"B","ch":"第 2 章","file":"book/chapter2.md","line":265,"t":"自己写出核心循环","pre":"KP05","pos":"§用代码实现核心循环 L265–404","do":"照 skeleton 抄成 30 行脚本跑通一次","vf":"不看书背出 while 里的四步顺序","q1":"不用框架，核心循环最少要哪几步？","q2":"哪一处最容易漏掉错误处理？","a1":"发请求、解析 tool_calls、执行工具、写回结果，再判断是否继续。","a2":"工具异常与超时分支，最常被写成直接抛错。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter2.md#L265","filepath":"book/chapter2.md"},{"id":"KP07","o":7,"st":"B","ch":"第 2 章","file":"book/chapter2.md","line":452,"t":"KV Cache 原理与约束","pre":"KP05","pos":"§KV 友好设计 L452、§Chat Template L507、§原理与约束 L546–591","do":"chapter2/kv-cache：默认跑一次，再把动态状态挪到前缀前","vf":"解释命中率为什么掉，chat template 怎样影响缓存","q1":"前缀稳定为什么能提高 KV Cache 命中？","q2":"Chat Template 怎样影响缓存？","a1":"KV Cache 按前缀匹配，前面一变后面全部重算。","a2":"模板里的系统段、工具段顺序决定哪一截能复用。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter2.md#L452","filepath":"book/chapter2.md"},{"id":"KP08","o":8,"st":"B","ch":"第 2 章","file":"book/chapter2.md","line":582,"t":"两层缓存与缓存作为架构约束","pre":"KP07","pos":"§两个层级 L582、§缓存作为架构约束 L592–627","do":"同项目读实现，找到两层边界与失效条件","vf":"一句话说清两层各省什么、何时失效","q1":"KV Cache 与 Prompt Cache 分别在哪一层省？","q2":"为什么说缓存是一种架构约束？","a1":"KV 在推理引擎里省算力，Prompt Cache 在服务端跨请求复用前缀。","a2":"缓存命中要求前缀稳定，等于限制了上下文的分层与插入位置。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter2.md#L582","filepath":"book/chapter2.md"},{"id":"KP09","o":9,"st":"B","ch":"第 2 章","file":"book/chapter2.md","line":636,"t":"系统提示词的组织方式","pre":"KP05","pos":"§提示工程 L636、§用流程组织规则 L671–727","do":"chapter2/prompt-engineering：规则堆砌改成流程驱动","vf":"指出流程驱动强在哪，什么时候失效","q1":"流程驱动的提示词比规则堆砌强在哪？","q2":"什么情况下规则堆砌反而更稳？","a1":"把「先做什么再做什么」写成流程，模型不必从禁令里推断顺序。","a2":"规则少且都是硬约束时，逐条清单更不易被流程描述稀释。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter2.md#L636","filepath":"book/chapter2.md"},{"id":"KP10","o":10,"st":"B","ch":"第 2 章","file":"book/chapter2.md","line":728,"t":"工具定义与参数保真","pre":"KP09","pos":"§工具定义 L728、§参数传递保真（第 4 章 L106）","do":"改一个工具 description，观察调用率变化","vf":"说出描述里哪类信息最影响是否被调用","q1":"工具描述里哪类信息最影响是否被调用？","q2":"参数为什么必须保真？","a1":"用途边界与触发时机，即什么时候该用、什么时候别用。","a2":"参数被改写会变成合法但错误的调用，验证器也难发现。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter2.md#L728","filepath":"book/chapter2.md"},{"id":"KP11","o":11,"st":"B","ch":"第 2 章","file":"book/chapter2.md","line":760,"t":"提示注入与防御","pre":"KP09","pos":"§提示注入 L760–787","do":"chapter2/prompt-injection：3 攻击 × 4 防御","vf":"四层防御各挡哪类攻击，哪层最便宜","q1":"提示注入最常见的入口是哪类内容？","q2":"四层防御里哪层成本最低、收益最高？","a1":"工具返回的外部内容：网页、文档、邮件正文。","a2":"把外部内容标记为数据而非指令，零成本的结构性防御。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter2.md#L760","filepath":"book/chapter2.md"},{"id":"KP12","o":12,"st":"B","ch":"第 2 章","file":"book/chapter2.md","line":788,"t":"Agent Skills 与渐进式披露","pre":"KP10","pos":"§动态提示词 L788、§Skills 单元 L796、§写 Skill L817、§位置 L838、§与工具关系 L852","do":"chapter2/agent-skills-ppt（需 Kimi Code CLI 或 Claude Code）","vf":"说清 Skill 与 Tool 的边界、Skill 在上下文里的位置","q1":"Skill 与 Tool 的边界在哪？","q2":"渐进式披露省的是 token 还是准确率？","a1":"Tool 是一次确定性调用，Skill 是可复用的知识与流程，按需加载。","a2":"省 token，同时因为只加载相关内容而减少干扰。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter2.md#L788","filepath":"book/chapter2.md"},{"id":"KP13","o":13,"st":"B","ch":"第 2 章","file":"book/chapter2.md","line":874,"t":"Agent 状态栏","pre":"KP07","pos":"§状态栏 L874、§从原始记录到显式状态 L882、§构成 L916、§位置 L928、§两种实现 L961–994","do":"不跑实验：在你自己 harness 的上下文里加一个状态字段","vf":"说出两种实现的缓存代价","q1":"状态栏放在上下文哪个位置最划算？","q2":"状态更新的两种实现各付什么缓存代价？","a1":"系统提示之后、对话历史之前，且尽量少变动。","a2":"就地改写破坏前缀缓存，追加末尾则每轮多花 token。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter2.md#L874","filepath":"book/chapter2.md"},{"id":"KP14","o":14,"st":"B","ch":"第 2 章","file":"book/chapter2.md","line":995,"t":"上下文压缩与子 Agent 隔离","pre":"KP07","pos":"§压缩 L995、§三个目的 L999、§压缩与 KV 取舍 L1030、§分层压缩 L1070、§子 Agent 隔离 L1095–1104","do":"chapter2/context-compression：同任务压缩前后各跑一次","vf":"报出 token 降幅与结论是否一致，解释为什么隔离优于压缩","q1":"压缩为什么可能让结论变差？","q2":"为什么说隔离优于压缩？","a1":"摘要丢掉后续推理要用的细节，压缩比越高越容易丢关键约束。","a2":"隔离不改变原始上下文，只是主 Agent 不看，信息没有损失。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter2.md#L995","filepath":"book/chapter2.md"},{"id":"KP15","o":15,"st":"C","ch":"第 3 章","file":"book/chapter3.md","line":11,"t":"用户记忆生命周期与四种存储格式","pre":"KP06","pos":"§用户记忆系统 L11、§评估三层次 L47、§层次结构 L82、§四种存储 L94–119","do":"chapter3/user-memory：跑一次对话加后台处理","vf":"说清读取→后台提取→核验→写入各落在哪","q1":"记忆生命周期四步里哪一步最容易出错？","q2":"四种存储格式分别适合记什么？","a1":"后台提取最容易出错：把推测当事实写进记忆。","a2":"结构化字段记事实、自然语言记偏好、代码记规则、索引记检索入口。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter3.md#L11","filepath":"book/chapter3.md"},{"id":"KP16","o":16,"st":"C","ch":"第 3 章","file":"book/chapter3.md","line":261,"t":"记忆压缩、隐私与日志脱敏","pre":"KP15","pos":"§记忆压缩 L261、§隐私脱敏 L269–284","do":"chapter3/log-sanitization（本地 Ollama，4090 可用）","vf":"给出脱敏前后密钥与 PII 命中数对比","q1":"记忆压缩和日志脱敏的目标有什么不同？","q2":"本地小模型做脱敏的风险在哪？","a1":"压缩是保信息减长度，脱敏是删掉不该留的敏感信息。","a2":"小模型漏检误检都不稳定，仍需规则兜底与抽检。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter3.md#L261","filepath":"book/chapter3.md"},{"id":"KP17","o":17,"st":"C","ch":"第 3 章","file":"book/chapter3.md","line":285,"t":"分块策略与稠密嵌入","pre":"KP15","pos":"§RAG 基础 L285、§分块 L306、§稠密嵌入 L322–386","do":"chapter3/dense-embedding：跑 ANNOY 与 HNSW","vf":"说出两种 ANN 在召回与构建成本上的取舍","q1":"分块大小如何影响召回？","q2":"HNSW 与 ANNOY 各自什么时候该选？","a1":"块太大语义被稀释、块太小上下文断裂，按文档结构切。","a2":"量大、要低延迟选 HNSW；量小、要构建简单选 ANNOY。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter3.md#L285","filepath":"book/chapter3.md"},{"id":"KP18","o":18,"st":"C","ch":"第 3 章","file":"book/chapter3.md","line":387,"t":"稀疏表示与相关性评分","pre":"KP17","pos":"§稀疏表示 L387–436","do":"chapter3/sparse-embedding：BM25 跑一组查询","vf":"解释 BM25 为什么对型号、图号这类精确词更稳","q1":"BM25 的两个核心因子是什么？","q2":"稀疏检索在什么查询上会输给稠密？","a1":"词频饱和与文档长度归一化。","a2":"同义改写、口语化描述这类没有共同词的查询。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter3.md#L387","filepath":"book/chapter3.md"},{"id":"KP19","o":19,"st":"C","ch":"第 3 章","file":"book/chapter3.md","line":437,"t":"混合检索与重排","pre":"KP17、KP18","pos":"§混合检索 L437–482","do":"chapter3/retrieval-pipeline：找一条只有混合能召回的用例","vf":"指出那条用例里稠密与稀疏各漏了什么","q1":"混合检索为什么还需要重排？","q2":"融合分数时最容易犯的错是什么？","a1":"召回只保证相关，排序质量还得靠交叉编码器逐条打分。","a2":"不同量纲的分数直接相加，没有先归一化。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter3.md#L437","filepath":"book/chapter3.md"},{"id":"KP20","o":20,"st":"C","ch":"第 3 章","file":"book/chapter3.md","line":483,"t":"结构化索引：RAPTOR 与 GraphRAG","pre":"KP19","pos":"§知识组织 L483、§结构化索引 L505–543","do":"chapter3/structured-index：两条索引各建一次","vf":"说出两种索引各自擅长回答什么问题","q1":"RAPTOR 解决的是哪一类问题？","q2":"GraphRAG 的代价主要花在哪？","a1":"跨段落、需要整体概括才能回答的问题。","a2":"抽实体与关系的构建成本，以及更新时的重算。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter3.md#L483","filepath":"book/chapter3.md"},{"id":"KP21","o":21,"st":"C","ch":"第 3 章","file":"book/chapter3.md","line":611,"t":"Agentic RAG","pre":"KP19","pos":"§智能体化 RAG L611–648","do":"chapter3/agentic-rag：对比 Agentic 与非 Agentic 两路","vf":"说清迭代检索多花的延迟换回了什么","q1":"Agentic RAG 什么时候值得用？","q2":"它多出的主要成本是什么？","a1":"问题需要多跳、需要边查边改问题的时候。","a2":"多轮模型调用的延迟与费用，通常是单次的数倍。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter3.md#L611","filepath":"book/chapter3.md"},{"id":"KP22","o":22,"st":"C","ch":"第 3 章","file":"book/chapter3.md","line":649,"t":"上下文感知检索","pre":"KP19","pos":"§上下文感知检索 L649–688","do":"chapter3/contextual-retrieval：为分块生成前缀摘要","vf":"复述前缀摘要把失败率降下来的机制","q1":"上下文感知检索给分块加了什么？","q2":"为什么它能降低失败率？","a1":"给每个分块补一段它在原文中位置的说明。","a2":"分块脱离上下文后指代不明，补上位置就能被正确匹配。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter3.md#L649","filepath":"book/chapter3.md"},{"id":"KP23","o":23,"st":"D","ch":"第 4 章","file":"book/chapter4.md","line":7,"t":"工具分类与通用设计原则","pre":"KP10","pos":"第 4 章 §分类 L7、§通用原则 L33、§表达形式 L41、§工具描述 L84","do":"chapter4/execution-tools：python cli.py demo 离线跑","vf":"说出 schema 校验与风险分类各拦掉什么错","q1":"工具设计的三条通用原则是什么？","q2":"执行工具为什么必须做风险分类？","a1":"能力表达要通用、描述写清边界、参数要保真。","a2":"执行工具会改外部状态，必须先分级再决定要不要人工确认。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter4.md#L7","filepath":"book/chapter4.md"},{"id":"KP24","o":24,"st":"D","ch":"第 4 章","file":"book/chapter4.md","line":118,"t":"MCP 协议与工具生态","pre":"KP23","pos":"§工具生态 L118–162","do":"chapter4/perception-tools：起一个 MCP server（大多免 Key）","vf":"讲清 server 与 client 分工、tools/list 何时被调用","q1":"MCP 解决的是工具生态里的哪个问题？","q2":"MCP 不解决什么？","a1":"工具接入标准化：一次实现，多个 Agent 复用。","a2":"不解决该不该调用、调用对不对，那是模型与验证器的事。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter4.md#L118","filepath":"book/chapter4.md"},{"id":"KP25","o":25,"st":"D","ch":"第 4 章","file":"book/chapter4.md","line":169,"t":"工具规模化与主动发现","pre":"KP24","pos":"§层次化组织 L169、§主动发现 L190、§Skills 查阅 L235–252","do":"chapter4/active-tool-discovery","vf":"复述 4-1 结论：准确率没提升，暴露 schema 与用时更低","q1":"工具多到几十个时，主流做法有哪几种？","q2":"主动发现没提升准确率，为什么还值得用？","a1":"层次化按需加载、模型原生主动发现、把发现写成 Skill 查阅。","a2":"暴露的 schema 更少、用时更短，成本和上下文占用都下降。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter4.md#L169","filepath":"book/chapter4.md"},{"id":"KP26","o":26,"st":"D","ch":"第 4 章","file":"book/chapter4.md","line":253,"t":"感知、执行、协作三类工具","pre":"KP24","pos":"§感知 L253、§多模态感知 L283、§执行 L329、§协作 L463–509","do":"chapter4/collaboration-tools：跑一次带审批的协作工具","vf":"说出三类工具各自的风险边界","q1":"感知工具与执行工具的风险差在哪？","q2":"协作工具为什么要管理员审批？","a1":"感知只读、错了是信息失真；执行会写、错了不可逆。","a2":"协作工具会对外发消息、动别人的系统，越权代价高。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter4.md#L253","filepath":"book/chapter4.md"},{"id":"KP27","o":27,"st":"D","ch":"第 5 章","file":"book/chapter5.md","line":11,"t":"Coding Agent 流程与错误恢复","pre":"KP26","pos":"第 5 章 §Coding Agent L11、§整体流程 L75、§Harness 实践 L115、§故障恢复 L165–229","do":"chapter5/coding-agent：给它一个只读任务","vf":"说出读搜→补丁→测试→修复→验证里哪一步最容易假成功","q1":"Coding Agent 的五个阶段是哪五个？","q2":"「假成功」通常出现在哪一步？","a1":"读与搜、改、测、修、验。","a2":"测试没真正覆盖就宣告通过，通常发生在验证这一步。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter5.md#L11","filepath":"book/chapter5.md"},{"id":"KP28","o":28,"st":"D","ch":"第 5 章","file":"book/chapter5.md","line":379,"t":"代码作为思考工具与规则约束","pre":"KP27","pos":"§元能力 L379、§思考工具 L387、§业务规则 L428–518","do":"chapter5/code-for-math：30 题真实对照","vf":"解释 53.3% 对 36.7% 为什么判未显著（p=0.125）","q1":"代码作为思考工具，优势来自什么？","q2":"什么时候代码路线反而不如自然语言推理？","a1":"把计算交给确定性执行，模型只负责写清楚要算什么。","a2":"任务本身是判断、取舍、审美时，代码给不出答案。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter5.md#L379","filepath":"book/chapter5.md"},{"id":"KP29","o":29,"st":"D","ch":"第 5 章","file":"book/chapter5.md","line":519,"t":"代码驱动多媒体生成","pre":"KP27","pos":"§多媒体 L519–613","do":"chapter5/paper-to-ppt 或 video-edit 二选一","vf":"解释双 Agent 上下文 94,355→49,807 的机制","q1":"双 Agent 拆分为什么能压低峰值上下文？","q2":"拆分带来的新风险是什么？","a1":"每个 Agent 只装自己那一段上下文，主 Agent 不背全文。","a2":"交接处信息丢失，两个 Agent 对同一事实理解不一致。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter5.md#L519","filepath":"book/chapter5.md"},{"id":"KP30","o":30,"st":"D","ch":"第 5 章","file":"book/chapter5.md","line":614,"t":"代码作为适配器与生成式 UI","pre":"KP27","pos":"§适配器 L614、§生成式 UI L661–784、§自举 L785","do":"chapter5/dynamic-form 或 conversational-ui","vf":"用 erp-agent 的 artifact 模式说明为什么省 token 又防错","q1":"artifact 模式为什么既省 token 又防错？","q2":"生成式 UI 的适用边界在哪？","a1":"模型只产出 SQL 或配置这类制品，数据不经过模型搬运。","a2":"需求本身要探索式交互、无法预先定义产物时。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter5.md#L614","filepath":"book/chapter5.md"},{"id":"KP44","o":31,"st":"D","ch":"第 5 章","file":"book/chapter5.md","line":827,"t":"沙盒改表：在用户电脑上跑生成代码","pre":"KP30","pos":"§在用户电脑上运行生成的代码 L827–853","do":"chapter5/local-spreadsheet-sandbox（Bubblewrap + Landlock 限制读写）","vf":"说出三项检查：相邻文件读不到、输入未被改动、另存保留原文件——各对应哪条沙盒规则","q1":"沙盒限制读写解决的是哪一类风险？","q2":"为什么「另存时保留原文件」也要单独验证？","a1":"生成代码越权读写用户文件：读到不该读的、改掉不该改的。","a2":"写操作最容易悄悄破坏输入文件，必须单独断言原文件未变。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter5.md#L827","filepath":"book/chapter5.md"},{"id":"KP31","o":32,"st":"E","ch":"第 6 章","file":"book/chapter6.md","line":32,"t":"异步与事件驱动","pre":"KP26","pos":"第 6 章 §异步 L32、§为什么需要异步 L36、§OpenClaw 事件机制 L54–132","do":"chapter6/async-agent：跑 Flux，发一个事件并中途打断","vf":"说出事件队列按紧急度分派与打断的处理顺序","q1":"事件驱动相比轮询省掉了什么？","q2":"运行中打断需要哪些原语？","a1":"省掉空转轮询的延迟与费用，事件到了才唤醒。","a2":"唤醒、安全点、取消、抢占，以及快慢路径分离。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter6.md#L32","filepath":"book/chapter6.md"},{"id":"KP45","o":33,"st":"E","ch":"第 6 章","file":"book/chapter6.md","line":133,"t":"接入层：多种来源，一种事件","pre":"KP31","pos":"§接入层 L133–218、§事件处理 L219、§邮件事件循环 L257–285","do":"chapter6/agent-with-event-trigger：用定时器触发，沿事件 ID 追到工具结果","vf":"说出 Web、IM、GitHub、定时器四类来源怎样归一到同一事件结构，去哪看分发记录","q1":"接入层把哪几类来源归一成一种事件？","q2":"只看事件已入队，为什么不足以说明任务完成？","a1":"Web、IM、GitHub、定时器四类来源归一到同一事件结构。","a2":"入队只说明收到，工具结果与分发记录才能证明处理完成。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter6.md#L133","filepath":"book/chapter6.md"},{"id":"KP46","o":34,"st":"E","ch":"第 6 章","file":"book/chapter6.md","line":381,"t":"语音范式与工具路由","pre":"KP45","pos":"§语音 L381、§级联 L401、§Omni L455、§全双工 L471、§认知时序 L486–564","do":"chapter6/voice-tool-routing：四种分工各跑一格，看时延、调用次数与确认前是否下单","vf":"说出「模型自己调工具」与「交给后台模型调」在时延和信息保真上各付什么代价","q1":"级联、Omni、全双工三种语音范式的差别在哪？","q2":"工具交给前台模型调还是后台模型调，各付什么代价？","a1":"级联是 VAD→ASR→LLM→TTS 串行，Omni 是端到端一个模型，全双工可同时听和说。","a2":"前台模型调工具省一次转发但占用语音通道；后台调省时延却可能丢口述细节。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter6.md#L381","filepath":"book/chapter6.md"},{"id":"KP32","o":35,"st":"E","ch":"第 6 章","file":"book/chapter6.md","line":581,"t":"Computer Use 的动作空间与定位","pre":"KP31","tag":"可选","pos":"§Computer Use L581、§动作空间 L591、§Grounding L611–667","do":"chapter6/computer-use-open-model：--dry-run 先跑，再跑一次只读任务","vf":"复述截图→动作→验证循环，不可逆动作的门禁在哪一步","q1":"Computer Use 的动作空间怎么设计才安全？","q2":"视觉定位失败时最小可用的兜底是什么？","a1":"只读动作默认可做，写入类要显式确认，每步留截图证据。","a2":"退回基于 DOM 或无障碍树的定位，而不是继续盲点。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter6.md#L581","filepath":"book/chapter6.md"},{"id":"KP33","o":36,"st":"E","ch":"第 7 章","file":"book/chapter7.md","line":21,"t":"评估任务解剖与 Pass@k / Pass^k","pre":"KP06","pos":"第 7 章 §一条任务 L21、§四组成 L27、§指标 L78、§Pass@k L82、§Pass^k L92–126","do":"chapter7/tau2-bench-eval：跑一个固定 telecom 任务","vf":"区分能力上限与业务可靠性，各举一例","q1":"Pass@k 与 Pass^k 分别回答什么问题？","q2":"为什么业务方更该看后者？","a1":"Pass@k 问多试几次能不能成，Pass^k 问每次都成不成。","a2":"业务按次交付，一次失败就要人工兜底。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter7.md#L21","filepath":"book/chapter7.md"},{"id":"KP34","o":37,"st":"E","ch":"第 7 章","file":"book/chapter7.md","line":127,"t":"评估环境与数据集设计","pre":"KP33","pos":"§环境 L127、§五要素 L131、§数据集 L168、§验证器 L187、§泄漏防范 L223–254","do":"对照 tau2-bench-eval 的 reset 与 verifier 读一遍","vf":"说出评估环境的五个组成要素","q1":"评估环境的五个要素是什么？","q2":"数据集设计里怎样防泄漏？","a1":"任务、初始状态、可用工具、验证器、可重置环境。","a2":"训练与评估分池、按时间切分、对公开基准做改写。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter7.md#L127","filepath":"book/chapter7.md"},{"id":"KP35","o":38,"st":"E","ch":"第 7 章","file":"book/chapter7.md","line":273,"t":"LLM-as-a-Judge 与失败归因","pre":"KP33","pos":"§自动化评估 L273、§Judge L285、§失败归因 L380–460","do":"chapter7/android-world/failure-attribution：读离线归因报告","vf":"说清过程违规与最终失败是两类独立信号","q1":"LLM-as-a-Judge 最容易在哪失真？","q2":"失败归因为什么要定位首个错误？","a1":"长度偏好、位置偏好，以及没有证据也敢给高分。","a2":"后面所有步骤都建立在第一个错上，改末端治不了根因。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter7.md#L273","filepath":"book/chapter7.md"},{"id":"KP36","o":39,"st":"E","ch":"第 7 章","file":"book/chapter7.md","line":579,"t":"统计显著性与成本分析","pre":"KP33","pos":"§成本分析 L579、§统计显著性 L647–686","do":"chapter7/agent-cost-analysis：拆一次客服退款任务的全链路成本","vf":"说出 bootstrap 与 McNemar 各自适用什么场景","q1":"样本量小时该用哪种显著性检验？","q2":"成本分析里哪一部分最容易被漏算？","a1":"配对比较用 McNemar，连续指标用 bootstrap 置信区间。","a2":"重试与失败调用的 token，常占总成本一大块。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter7.md#L579","filepath":"book/chapter7.md"},{"id":"KP37","o":40,"st":"F","ch":"第 8 章","file":"book/chapter8.md","line":15,"t":"四阶段全景与 SFT/RL 区别","pre":"KP35","pos":"第 8 章 §四阶段 L15–109","do":"只读，不训练","vf":"一句话说出 SFT 记什么、RL 泛化什么","q1":"SFT 与 RL 的本质区别是什么？","q2":"什么时候该先补底座再 SFT？","a1":"SFT 把示范记进参数，RL 用奖励塑造分布外泛化。","a2":"底座缺少目标领域基础能力时，先 mid-training 补底座。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter8.md#L15","filepath":"book/chapter8.md"},{"id":"KP38","o":41,"st":"F","ch":"第 8 章","file":"book/chapter8.md","line":601,"t":"奖励设计与多轮信用分配","pre":"KP37","pos":"§多轮与信用分配 L601、§奖励设计 L655、§结果与过程 L671、§RLVP L691–719","do":"只读，配合 §案例 1 Coding Agent 过早结束 L814","vf":"说出结果奖励与过程奖励的取舍，RLVP 约束什么","q1":"结果奖励与过程奖励各适合什么任务？","q2":"多轮任务的信用分配难在哪？","a1":"结果唯一可判用结果奖励，过程有硬约束时补过程奖励。","a2":"一句回复同时影响后续多步，功劳难归到具体动作。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter8.md#L601","filepath":"book/chapter8.md"},{"id":"KP39","o":42,"st":"F","ch":"第 9 章","file":"book/chapter9.md","line":19,"t":"持续进化的四种方法","pre":"KP15","pos":"第 9 章 §学习信号 L19、§四种方法 L63、§知识 L82、§指令 L120、§程序 L186、§参数 L261","do":"chapter9/trajectory-verifier：跑离线样例","vf":"四种载体各配一个你项目里的例子","q1":"四种更新载体分别对应哪类经验？","q2":"什么经验注定只能写进参数？","a1":"事实进知识、偏好进指令、流程进程序、手感进参数。","a2":"无法用文字或规则表达、只能靠大量样本习得的判断。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter9.md#L19","filepath":"book/chapter9.md"},{"id":"KP40","o":43,"st":"F","ch":"第 9 章","file":"book/chapter9.md","line":271,"t":"持续进化闭环与安全边界","pre":"KP39","pos":"§优化更新方法 L271、§闭环 L309、§安全边界 L375–384","do":"chapter9/self-modifying-agent：看提案→回归→灰度→回滚","vf":"说出四步里哪一步否掉了不安全的提案","q1":"持续进化的发布门禁包含哪几步？","q2":"为什么安全边界要用静态检查而不是模型自评？","a1":"提案、回归、灰度、回滚四步，每步都有可验证证据。","a2":"模型自评偏向自己刚写的代码，静态检查给的是确定性否决。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter9.md#L271","filepath":"book/chapter9.md"},{"id":"KP41","o":44,"st":"F","ch":"第 10 章","file":"book/chapter10.md","line":5,"t":"上下文经济学与角色组织","pre":"KP27","pos":"第 10 章 §上下文经济学 L5、§何时优于单 Agent L23–46、§任务依赖到角色 L47、§角色与决策权 L57、§招募形态 L67–86","do":"只读，用 10-2 的 tracker 数据核对：单 Agent 峰值 94,355 对分工后 49,807","vf":"说出多 Agent 省的是哪部分上下文、多花的是哪部分时间","q1":"多 Agent 省的是哪部分上下文？","q2":"什么条件下多 Agent 才真的优于单 Agent？","a1":"省的是每个成员不必背别人的全文，只背交接所需。","a2":"任务能并行拆分，或需要独立视角互相审核时。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter10.md#L5","filepath":"book/chapter10.md"},{"id":"KP42","o":45,"st":"F","ch":"第 10 章","file":"book/chapter10.md","line":87,"t":"交接、协作模式与收尾","pre":"KP41","pos":"§交接传什么 L87、§共享上下文 L101、§独立上下文 L128、§协作模式 L210、§对等 L214、§管理者 L289、§去中心化 L422、§验收取消恢复 L460–542","do":"chapter10/book-translation 与 parallel-web-research：看 10-2 的协作轨迹与 10-4 的终止广播","vf":"说清交接时传路径还是传内容，以及并行分支怎样确认全部停止","q1":"交接时传路径和传内容各有什么代价？","q2":"并行分支怎样确认全部停止、不重复结算？","a1":"传路径省上下文但成员要自己读；传内容省读取但重复占用与失真。","a2":"首个成功即结算、加锁幂等、并确认其余成员收到终止广播并关闭。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter10.md#L87","filepath":"book/chapter10.md"},{"id":"KP43","o":46,"st":"F","ch":"第 10 章","file":"book/chapter10.md","line":543,"t":"失败模式、A2A 与 Agent 社会","pre":"KP42","pos":"§失败模式 L543–610、§从共同任务到各自目标 L611、§A2A L615、§Agent 社会 L648–758","do":"chapter10/voice-werewolf 或 generative-agents：看信息隔离与角色权限","vf":"说出六种失败模式里你最可能踩的两种，并各配一条约束","q1":"六种失败模式里哪两种最难发现？","q2":"A2A 要解决的是协作里的哪个问题？","a1":"同质趋同与理解债：表面一致，实际没人真正理解结论。","a2":"跨组织、跨厂商的 Agent 之间如何握手、鉴权与交换任务。","url":"https://github.com/bojieli/ai-agent-book/blob/main/book/chapter10.md#L543","filepath":"book/chapter10.md"}];
+const STAGES = [{"k":"A","name":"阶段 A · 第 1 章收尾","range":"序 1–3"},{"k":"B","name":"阶段 B · 第 2 章 上下文工程","range":"序 4–14"},{"k":"C","name":"阶段 C · 第 3 章 记忆与知识库","range":"序 15–22"},{"k":"D","name":"阶段 D · 第 4–5 章 工具与 Coding Agent","range":"序 23–31"},{"k":"E","name":"阶段 E · 第 6–7 章 交互与评估","range":"序 32–39"},{"k":"F","name":"阶段 F · 第 8–10 章 进化与协作","range":"序 40–46"}];
+const REPO = "https://github.com/bojieli/ai-agent-book";
+const KEY = "agentbook.progress.v1";
+const ORDER = DATA.slice().sort((a,b)=>a.o-b.o);
+const byId = Object.fromEntries(DATA.map(d=>[d.id,d]));
+
+let state = load();
+function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)||"{}"); return {done:Object.assign({}, s.done||{}), at:s.at||null}; }catch(e){ return {done:{}, at:null}; } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify({v:1,done:state.done,at:new Date().toISOString()})); }catch(e){ toast("本机存储不可用，勾选不会被保存"); } render(); }
+
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function doneCount(){ return ORDER.filter(d=>state.done[d.id]).length; }
+function current(){ return ORDER.find(d=>!state.done[d.id]) || null; }
+
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),1800); }
+
+let filter="all";
+function matches(d){
+  if(filter==="todo") return !state.done[d.id];
+  if(filter==="done") return !!state.done[d.id];
+  return true;
+}
+
+function render(){
+  const c=current();
+  const n=doneCount();
+  document.getElementById("pbar").style.width=(n/46*100)+"%";
+  document.getElementById("pcount").textContent=`已完成 ${n} / 46`;
+  document.getElementById("curTag").textContent = c ? `当前：KP${c.id.slice(2)} ${c.t}` : "46 个已全部完成";
+  document.getElementById("ptime").textContent = c ? `下一个 30–40 分钟 · 第 ${c.o} 位` : "可以按 D+1 / D+3 / D+7 回看了";
+  const h=document.getElementById("hero");
+  if(c){
+    document.getElementById("heroTitle").textContent = c.t;
+    document.getElementById("heroMeta").innerHTML = `${c.ch} · 序 ${c.o} · 建议 30–40 分钟<br>${esc(c.pos)}`;
+    document.getElementById("heroGo").href = c.url;
+    document.getElementById("heroDone").textContent = "标记学完";
+    document.getElementById("hero").dataset.kp = c.id;
+    h.style.display="";
+  } else {
+    document.getElementById("heroTitle").textContent = "46 个知识点都已完成";
+    document.getElementById("heroMeta").textContent = "按 D+1 / D+3 / D+7 做间隔回看；不过就按计划重排到前置。";
+    document.getElementById("heroGo").href = REPO;
+    document.getElementById("heroDone").textContent = "已完成";
+    h.style.display="";
+  }
+  document.querySelectorAll("#filters button").forEach(b=>b.classList.toggle("act", b.dataset.f===filter));
+
+  let html="";
+  for(const s of STAGES){
+    const items = ORDER.filter(d=>d.st===s.k && matches(d));
+    const total = ORDER.filter(d=>d.st===s.k);
+    const dn = total.filter(d=>state.done[d.id]).length;
+    if(!items.length) continue;
+    html += `<div class="stage"><div class="st-row"><h2>${esc(s.name)}</h2><span class="st-cnt">${dn} / ${total.length} · ${esc(s.range)}</span></div></div>`;
+    for(const d of items) html += cardHTML(d, c && c.id===d.id);
+  }
+  if(!html) html = `<div class="card note">当前筛选下没有条目。</div>`;
+  document.getElementById("list").innerHTML = html;
+
+  document.querySelectorAll("[data-toggle]").forEach(el=>el.addEventListener("click",()=>{
+    const id=el.dataset.toggle;
+    if(state.done[id]) delete state.done[id]; else state.done[id]=new Date().toISOString();
+    save();
+    if(filter==="todo"||filter==="done") toast("已更新，列表会随筛选变化");
+  }));
+  document.querySelectorAll("[data-jump]").forEach(el=>el.addEventListener("click",()=>{
+    const d=byId[el.dataset.jump]; if(d) window.open(d.url,"_blank","noopener");
+  }));
+  document.querySelectorAll("[data-quiz]").forEach(el=>el.addEventListener("click",()=>{
+    const card=document.getElementById("c-"+el.dataset.quiz);
+    const q=card && card.querySelector("details.quiz");
+    if(q){ q.open=true; card.scrollIntoView({behavior:"smooth",block:"center"}); }
+  }));
+}
+
+function cardHTML(d, isCur){
+  const dn=!!state.done[d.id];
+  const tag = d.tag ? `<span class="badge opt">${esc(d.tag)}</span>` : "";
+  const pre = d.pre && d.pre!=="无" ? `<span class="badge prereq">前置 ${esc(d.pre)}</span>` : `<span class="badge prereq">无前置</span>`;
+  return `<div class="kpcard${dn?" is-done":""}${isCur?" cur":""}" id="c-${d.id}">
+  <div class="kphead">
+    <span class="badge kp">${d.id}</span>
+    <span class="title">${esc(d.t)}</span>
+    <span class="ord">序 ${d.o}</span>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <span class="badge ch">${esc(d.ch)}</span>
+    <span class="badge time">30–40 分钟</span>
+    ${tag}${pre}
+    ${dn?`<span class="badge done">已完成</span>`:""}
+  </div>
+  <dl class="dl">
+    <dt>位置</dt><dd>${esc(d.pos)}</dd>
+    <dt>动手</dt><dd>${esc(d.do)}</dd>
+    <dt>验收</dt><dd>${esc(d.vf)}</dd>
+  </dl>
+  <div class="actions">
+    <a class="btn go" href="${d.url}" target="_blank" rel="noopener">原文 ${esc(d.filepath)} · L${d.line}</a>
+    <button class="btn ${dn?"on":""}" data-toggle="${d.id}">${dn?"已完成 ✓（点击取消）":"学完了"}</button>
+  </div>
+  <details class="quiz">
+    <summary>自测两问（答不上就回看对应小节）</summary>
+    <div class="q"><b>问 1</b> ${esc(d.q1)}</div>
+    <div class="q"><b>问 2</b> ${esc(d.q2)}</div>
+    <details class="ans"><summary>显示参考答案</summary><p><b>答 1</b> ${esc(d.a1)}</p><p><b>答 2</b> ${esc(d.a2)}</p></details>
+  </details>
+</div>`;
+}
+
+// ---- sync code ----
+function b64url(s){ return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+function unb64url(s){ s=s.replace(/-/g,"+").replace(/_/g,"/"); while(s.length%4) s+="="; return decodeURIComponent(escape(atob(s))); }
+function makeCode(){
+  const ids=ORDER.filter(d=>state.done[d.id]).map(d=>d.o);
+  return "ABP1-"+b64url(JSON.stringify({v:1,t:new Date().toISOString().slice(0,16),o:ids}));
+}
+function parseCode(code){
+  code=(code||"").trim();
+  const m=code.match(/ABP1-([A-Za-z0-9\-_]+)/);
+  if(!m) throw new Error("格式不对");
+  const obj=JSON.parse(unb64url(m[1]));
+  if(!obj || !Array.isArray(obj.o)) throw new Error("内容不完整");
+  const out={};
+  for(const o of obj.o){ const d=ORDER.find(x=>x.o===o); if(d) out[d.id]=new Date().toISOString(); }
+  return out;
+}
+document.getElementById("btnExport").addEventListener("click",()=>{
+  document.getElementById("syncBox").value = makeCode();
+  toast("已生成同步码，可复制到别的设备");
+});
+document.getElementById("btnCopy").addEventListener("click",async()=>{
+  const box=document.getElementById("syncBox");
+  if(!box.value.trim()) box.value=makeCode();
+  try{ await navigator.clipboard.writeText(box.value); toast("已复制"); }
+  catch(e){ box.select(); toast("请长按选中后手动复制"); }
+});
+document.getElementById("btnMerge").addEventListener("click",()=>{
+  try{ const inc=parseCode(document.getElementById("syncBox").value); Object.assign(state.done, inc); save(); toast("已合并导入"); }
+  catch(e){ toast("同步码无法识别，请检查是否整段粘贴"); }
+});
+document.getElementById("btnReplace").addEventListener("click",()=>{
+  try{ const inc=parseCode(document.getElementById("syncBox").value); state.done=inc; save(); toast("已覆盖导入"); }
+  catch(e){ toast("同步码无法识别，请检查是否整段粘贴"); }
+});
+document.getElementById("btnReset").addEventListener("click",()=>{
+  if(confirm("清空本机勾选？此操作不影响其它设备，且无法撤销。")){ state.done={}; save(); toast("已清空本机进度"); }
+});
+
+// ---- hero ----
+document.getElementById("heroGo").addEventListener("click",(e)=>{});
+document.getElementById("heroDone").addEventListener("click",()=>{
+  const c=current(); if(!c){ toast("已全部完成"); return; }
+  state.done[c.id]=new Date().toISOString(); save(); toast("已标记 "+c.id+" 学完，已切到下一个");
+});
+document.getElementById("heroQuiz").addEventListener("click",()=>{
+  const c=current(); if(!c) return;
+  const card=document.getElementById("c-"+c.id);
+  if(card){ const q=card.querySelector("details.quiz"); if(q) q.open=true; card.scrollIntoView({behavior:"smooth",block:"center"}); }
+});
+document.querySelectorAll("#filters button").forEach(b=>b.addEventListener("click",()=>{ filter=b.dataset.f; render(); }));
+
+render();
+</script>
+</body>
+</html>
