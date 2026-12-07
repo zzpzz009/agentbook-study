@@ -1,0 +1,174 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>第 5 节 多轮工具调用：核心循环 · Agent 工程碎片课</title>
+<link rel="stylesheet" href="../assets/style.css"></head><body><div class="wrap">
+
+<article class="lesson" id="l-KP05" data-kp="KP05">
+  <div class="kicker">第 5 节 · 第 2 章 · 约 8–10 分钟 <span class="stat"></span></div>
+  <h2>多轮工具调用：核心循环</h2>
+  <p class="hook">问一句“温哥华现在几点、天气怎样”，模型答不出来，因为它没有钟也没有温度计。这节看它怎么靠两次调用把答案凑出来。</p>
+  <p>模型懂语言，但它不知道此刻几点的真实世界状态。所以要先查——这就是工具存在的理由。</p>
+<p>第一次调用，模型返回的不是答案，而是两个“我要调工具”的请求：一个查时间，一个查天气。注意它填的参数：用户只说了温哥华，模型得自己补上时区名和温标。</p>
+<p>程序分别去时间服务和天气服务取回数据，把两项结果补进消息历史，再第二次调用模型，这次才拿到给用户的答复。</p>
+<p>中间两个关键点：一是“谁先执行”并不重要，两个查询互不依赖，可以并行，省时间；二是每个工具回执必须挂回对应的调用编号，挂错了，模型就会把 13.2℃ 当成时间读。</p>
+<p>因果链很直白：模型先提出要什么 → 程序去拿 → 拿回来的事实进上下文 → 模型第二次才可能说对。缺任何一环，答案就是编的。</p>
+  <div class="terms"><div><b>工具调用（Tool Call）</b>（function call）——模型发出的“请帮我执行这个工具”的请求，不是执行本身。</div><div><b>调用 ID</b>（call id）——把工具回执和请求对上号的编号，对不上就会张冠李戴。</div><div><b>并行调用</b>（parallel call）——互不依赖的工具请求同时发出去，省等待时间。</div></div>
+  <figure><img src="../assets/images/fig2-3.svg" alt="图2-3 两次模型 API 调用的完整交互序列" loading="lazy"><figcaption>图2-3 两次模型 API 调用的完整交互序列</figcaption></figure>
+  
+  <div class="task"><h4>动手小任务：拆解一次真实的多轮调用</h4><ol><li>问一个必须查外部数据的问题，比如“上海到杭州现在开车多久”。</li><li>打开你所用客户端或日志，数清这一问触发了几个工具调用。</li><li>把你看到的两轮请求里，分别指出：哪些是模型说的、哪些是工具回的。</li></ol><p class="win">做完的样子：数出来调用次数，并能指出第二次请求比第一次多出来的那段就是回执。</p></div>
+  <h3>不看答案，先回忆</h3>
+  <div class="quiz" data-a="2" data-why=""><div class="q">回忆题 1／3　第一次调用模型为什么没直接给答案？</div><button class="opt" data-i="0">它要等用户确认温哥华是否正确</button><button class="opt" data-i="1">它要先计算 token 预算再决定答不答</button><button class="opt" data-i="2">它需要先拿到外部事实，而它自己不知道当前真实状态</button><div class="fb"></div></div><div class="quiz" data-a="0" data-why=""><div class="q">回忆题 2／3　用户只说了城市，模型为什么能填出时区和温标？</div><button class="opt" data-i="0">它根据语言知识推断，并写进工具参数里</button><button class="opt" data-i="1">由服务端自动补全，模型并不参与</button><button class="opt" data-i="2">工具在执行时自己猜出来</button><div class="fb"></div></div><div class="quiz" data-a="1" data-why=""><div class="q">回忆题 3／3　把两个工具的回执编号对调会发生什么？</div><button class="opt" data-i="0">工具会拒绝执行并报错</button><button class="opt" data-i="1">模型会把一个结果当成另一个问题的答案</button><button class="opt" data-i="2">两次调用会被降级成一次</button><div class="fb"></div></div>
+  <h3>学完记一条</h3>
+  <p class="sub">掌握了什么、卡在哪——写两行就行，存在本机，也能随同步码带走。</p>
+  <textarea class="rec-got" placeholder="掌握了什么（一句话）"></textarea>
+  <textarea class="rec-stuck" placeholder="卡在哪 / 还想弄清什么"></textarea>
+  <p class="win" style="margin-top:12px">
+    <label><input type="checkbox" class="done" data-kp="KP05"> 标记学完</label>
+    <button class="btn donebtn" data-kp="KP05">✓ 学完这一节</button>
+  </p>
+  <div class="nav-links">主资料：第 2 章 §带工具调用的多轮交互：Agent 的核心循环（book/chapter2.md L99–264）<br>看不懂、想换个说法、想结合你自己的项目——直接问老师（把这一节的名字报给它就行）。</div>
+  <div class="nav-links">速查：<a href="../reference/ref-loop.html">速查：循环、消息与接口时序</a></div>
+  <div class="nav-links"><a href="0004-api-上下文的四种消息角色.html">← 上一节</a> <a href="0006-自己写出核心循环.html">下一节 →</a> <a href="../index.html#l-KP05">回总目录</a></div>
+</article>
+</div><script>/* 进度、自测、复习、同步 —— 离线可用，只用 localStorage */
+(function (w, d) {
+  var KEY = 'agentbook.v2';
+  var IV = [2, 7, 30, 60];
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function iso(dt) { return dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate()); }
+  function today() { return iso(new Date()); }
+  function addDays(s, n) { var dt = new Date(s + 'T00:00:00'); dt.setDate(dt.getDate() + n); return iso(dt); }
+  function days(a, b) { return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000); }
+  function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (!s) throw 0; s.d = s.d || {}; s.rv = s.rv || {}; s.rec = s.rec || {}; return s; } catch (e) { return { d: {}, rv: {}, rec: {} }; } }
+  var S = load();
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function recOf(kp) { return S.rec[kp] || (S.rec[kp] = { got: '', stuck: '' }); }
+  function rvN(kp) { return (S.rv[kp] || []).length; }
+  function nextDue(kp) {
+    if (!S.d[kp]) return null;
+    var base = rvN(kp) ? S.rv[kp][S.rv[kp].length - 1] : S.d[kp];
+    return addDays(base, IV[Math.min(rvN(kp), IV.length - 1)]);
+  }
+  function isDue(kp) { var n = nextDue(kp); return !!n && n <= today(); }
+  function b64e(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function b64d(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return decodeURIComponent(escape(atob(s))); }
+  function code() { return 'ABP2-' + b64e(JSON.stringify({ v: 2, t: today(), d: S.d, rv: S.rv, rec: S.rec })); }
+  function merge(raw) {
+    var txt = (raw || '').trim(), add = 0;
+    if (txt.indexOf('ABP2-') === 0) {
+      var o = JSON.parse(b64d(txt.slice(5)));
+      Object.keys(o.d || {}).forEach(function (k) { if (!S.d[k]) { S.d[k] = o.d[k]; add++; } });
+      Object.keys(o.rv || {}).forEach(function (k) { S.rv[k] = S.rv[k] || []; (o.rv[k] || []).forEach(function (x) { if (S.rv[k].indexOf(x) < 0) S.rv[k].push(x); }); });
+      Object.keys(o.rec || {}).forEach(function (k) { var r = recOf(k); if (!r.got && o.rec[k].got) r.got = o.rec[k].got; if (!r.stuck && o.rec[k].stuck) r.stuck = o.rec[k].stuck; });
+    } else if (txt.indexOf('ABP1-') === 0) {
+      var p = JSON.parse(b64d(txt.slice(5))), m = {};
+      (p.o || []).forEach(function (n) { m[pad(n).replace(/^0/, '')] = 1; });
+      (w.LESSON_META || []).forEach(function (L) { if (m[L.o] && !S.d[L.id]) { S.d[L.id] = p.t || today(); add++; } });
+    } else { throw new Error('同步码格式不对'); }
+    save(); return add;
+  }
+  function overwrite(raw) {
+    var txt = (raw || '').trim();
+    if (txt.indexOf('ABP2-') !== 0) throw new Error('覆盖导入需要 ABP2 同步码');
+    var o = JSON.parse(b64d(txt.slice(5)));
+    S = { d: o.d || {}, rv: o.rv || {}, rec: o.rec || {} }; save();
+  }
+  function markDone(kp, on) {
+    if (on === false) { delete S.d[kp]; delete S.rv[kp]; }
+    else if (!S.d[kp]) { S.d[kp] = today(); S.rv[kp] = []; }
+    save(); render();
+  }
+  function finishReview(kp) { S.rv[kp] = S.rv[kp] || []; if (S.rv[kp].indexOf(today()) < 0) S.rv[kp].push(today()); save(); render(); }
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function label(kp) {
+    if (!S.d[kp]) return '<span class="pill">未学</span>';
+    if (isDue(kp)) return '<span class="pill due">待复习 ' + nextDue(kp) + '</span>';
+    return '<span class="pill ok">已完成 ' + S.d[kp] + '</span>';
+  }
+  function render() {
+    var M = w.LESSON_META || [];
+    M.forEach(function (L) {
+      var el = d.getElementById('c-' + L.id); if (el) {
+        var b = el.querySelector('.stat'); if (b) b.innerHTML = label(L.id);
+        var cb = el.querySelector('input.done'); if (cb) cb.checked = !!S.d[L.id];
+      }
+      var art = d.getElementById('l-' + L.id);
+      if (art) {
+        var st = art.querySelector('.stat'); if (st) st.innerHTML = label(L.id);
+        var cb2 = art.querySelector('input.done'); if (cb2) cb2.checked = !!S.d[L.id];
+        var r = recOf(L.id), g = art.querySelector('.rec-got'), s2 = art.querySelector('.rec-stuck');
+        if (g && g.value !== r.got && !g.dataset.touched) g.value = r.got;
+        if (s2 && s2.value !== r.stuck && !s2.dataset.touched) s2.value = r.stuck;
+      }
+    });
+    var due = M.filter(function (L) { return isDue(L.id); });
+    var first = M.filter(function (L) { return !S.d[L.id]; })[0];
+    var h = d.getElementById('hero');
+    if (h) {
+      var minutes = 0, parts = [];
+      if (first) { parts.push('新课 1 节'); minutes += 10; }
+      if (due.length) { parts.push('复习 ' + due.length + ' 节'); minutes += Math.min(due.length, 4) * 3; }
+      parts.push('随手记 2 分钟'); minutes += 2;
+      h.innerHTML = '<div class="now">' + (first ? '现在学：' + esc(first.t) + '（第 ' + first.o + ' 节）' : '46 节都学完了，今天只做复习') + '</div>' +
+        '<div class="meta">今日建议用时约 ' + minutes + ' 分钟：' + parts.join(' + ') + '</div>' +
+        '<div class="meta">' + (due.length ? due.length + ' 节到期复习，去「复习」页看一眼。' : '没有到期复习。') + '</div>';
+    }
+    var rl = d.getElementById('reviewList');
+    if (rl) rl.innerHTML = due.length ? due.map(function (L) {
+      return '<div class="card"><h3>' + L.o + '. ' + esc(L.t) + '</h3><div class="row">上次完成 ' + S.d[L.id] + '，应复习 ' + nextDue(L.id) + '</div>' +
+        '<p class="row">不看答案，回答这节的 ' + L.qn + ' 道回忆题。</p><button class="btn small" data-goto="' + L.id + '">去作答</button> <button class="btn ghost small" data-rvdone="' + L.id + '">完成复习</button> ' + label(L.id) + '</div>';
+    }).join('') : '<p class="sub">今天没有到期复习。学完一节后会在第 2、7、30 天提醒你回来做回忆题。</p>';
+    var rcount = d.getElementById('reviewCount');
+    if (rcount) rcount.textContent = due.length ? '（' + due.length + '）' : '';
+    var pct = d.getElementById('progressBar');
+    if (pct) { var doneN = M.filter(function (L) { return S.d[L.id]; }).length; pct.textContent = '已完成 ' + doneN + ' / ' + M.length + ' 节'; }
+    var rl2 = d.getElementById('recList');
+    if (rl2) rl2.innerHTML = Object.keys(S.rec).filter(function (k) { return S.rec[k].got || S.rec[k].stuck; }).sort().map(function (k) {
+      var L = M.filter(function (x) { return x.id === k; })[0] || { t: k, o: '' };
+      return '<div class="card"><h3>' + L.o + '. ' + esc(L.t) + '</h3><div class="row">学到了：' + esc(S.rec[k].got || '—') + '</div><div class="row">卡在：' + esc(S.rec[k].stuck || '—') + '</div></div>';
+    }).join('') || '<p class="sub">还没有学习记录。每节底部有两行手写框，写完自动存在本机。</p>';
+  }
+  function onQuiz(e) {
+    var b = e.target.closest ? e.target.closest('.opt') : null; if (!b) return;
+    var box = b.closest('.quiz'), a = +box.dataset.a, i = +b.dataset.i, fb = box.querySelector('.fb');
+    Array.prototype.forEach.call(box.querySelectorAll('.opt'), function (o) { o.classList.remove('good', 'wrong'); o.disabled = false; });
+    if (i === a) { b.classList.add('good'); fb.textContent = '对了。' + (box.dataset.why || ''); }
+    else { b.classList.add('wrong'); var g = box.querySelector('.opt[data-i="' + a + '"]'); if (g) g.classList.add('good'); fb.textContent = '再想想。正确答案是上面标绿的那条。' + (box.dataset.why || ''); }
+    box.dataset.tried = '1';
+  }
+  function onClick(e) {
+    var t = e.target;
+    if (t.dataset.goto) { var art = d.getElementById('l-' + t.dataset.goto); if (art) { show('catalog'); art.hidden = false; art.scrollIntoView({ block: 'start' }); } }
+    if (t.dataset.rvdone) { finishReview(t.dataset.rvdone); return; }
+    var cb = t.classList.contains('donebtn') ? t : null;
+    if (cb) { var kp = cb.dataset.kp, on = !S.d[kp]; markDone(kp, on); cb.textContent = on ? '↺ 撤销完成' : '✓ 学完这一节'; }
+    if (t.id === 'expBtn') { var c = code(); d.getElementById('expCode').value = c; }
+    if (t.id === 'impMerge' || t.id === 'impOver') {
+      try {
+        var v = d.getElementById('impCode').value;
+        if (t.id === 'impMerge') { var n = merge(v); d.getElementById('impMsg').textContent = '已合并，新增 ' + n + ' 节完成记录。'; }
+        else { overwrite(v); d.getElementById('impMsg').textContent = '已按同步码整体覆盖。'; }
+        render();
+      } catch (err) { d.getElementById('impMsg').textContent = '导入失败：' + err.message; }
+    }
+    if (t.dataset.tab) { show(t.dataset.tab); }
+  }
+  function show(id) {
+    Array.prototype.forEach.call(d.querySelectorAll('.tabs button'), function (b) { b.setAttribute('aria-selected', b.dataset.tab === id ? 'true' : 'false'); });
+    Array.prototype.forEach.call(d.querySelectorAll('[data-panel]'), function (p) { p.hidden = p.dataset.panel !== id; });
+    if (id !== 'catalog') Array.prototype.forEach.call(d.querySelectorAll('.lesson'), function (a) { a.hidden = true; });
+  }
+  function onEdit(e) {
+    var t = e.target; if (t.classList.contains('rec-got') || t.classList.contains('rec-stuck')) {
+      t.dataset.touched = '1'; var art = t.closest('.lesson'); if (!art) return;
+      var kp = art.dataset.kp, r = recOf(kp);
+      if (t.classList.contains('rec-got')) r.got = t.value; else r.stuck = t.value;
+      save();
+    }
+  }
+  d.addEventListener('click', onQuiz, false);
+  d.addEventListener('click', onClick, false);
+  d.addEventListener('input', onEdit, false);
+  if (d.readyState !== 'loading') render(); else d.addEventListener('DOMContentLoaded', render);
+  w.ABP = { state: S, save: save, render: render, markDone: markDone, finishReview: finishReview, code: code, merge: merge, overwrite: overwrite, nextDue: nextDue, isDue: isDue, show: show };
+})(window, document);
+</script></body></html>

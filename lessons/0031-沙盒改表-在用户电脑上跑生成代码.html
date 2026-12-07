@@ -1,0 +1,177 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>第 31 节 沙盒改表：在用户电脑上跑生成代码 · Agent 工程碎片课</title>
+<link rel="stylesheet" href="../assets/style.css"></head><body><div class="wrap">
+
+<article class="lesson" id="l-KP44" data-kp="KP44">
+  <div class="kicker">第 31 节 · 第 5 章 · 约 8–10 分钟 <span class="stat"></span></div>
+  <h2>沙盒改表：在用户电脑上跑生成代码</h2>
+  <p class="hook">让助手在你电脑上跑脚本改表格很方便，但它默认能访问你账号下所有文件。这节讲怎么把它关进小盒子。</p>
+  <p>场景：你选中了 `费用汇总.xlsx` 和报销系统导出的 `报销记录.sqlite`，让助手按员工和月份汇总、给每张表补一列合计、再另存一份；查不到记录的行也要列出来留给你核对。</p>
+<p>如果现有表格工具查不了 SQLite，助手就会写一段 Python，从数据库查金额，再填进工作簿。主意很合理。</p>
+<p>问题在这里：不加限制时，Shell 和它启动的 Python 以你当前账号的身份运行，能访问这个账号有权读写的一切。传给脚本的两个路径只说明“这次要处理什么”，并不限制它访问别的。</p>
+<p>后果很实在：脚本要是把“读这份工作簿”写成了“读当前目录所有工作簿”，就会读到别人的报销表；保存路径拼错，还可能覆盖原件。</p>
+<p>正确的做法有三条。第一，只让它处理这次选定的文件：应用先复制这两份文件，再建一个空输出目录，脚本只能读副本、写输出目录，原件不动。</p>
+<p>第二，用操作系统来限制读写。Linux 上可以用 Bubblewrap 提供独立的目录视图，把解释器和输入副本只读挂进去；Landlock 则按规则检查文件操作，不合规则的直接拒绝。子进程会继承这些限制。</p>
+<p>第三，网络和资源用量要单独限：控制组（cgroup）限制 CPU、内存和进程数，运行时间与磁盘空间也要设上限。</p>
+<p>因果一句话：便利来自“真跑代码”，风险也来自“真跑代码”，所以沙盒不是可选项。</p>
+  <div class="terms"><div><b>沙盒</b>（sandbox）——把程序关进受限环境，只能看到被允许的资源。</div><div><b>Bubblewrap</b>（bwrap）——Linux 工具，给程序一套独立的目录视图。</div><div><b>Landlock</b>（Linux 内核安全模块）——按规则检查文件操作，不合规就拒绝。</div><div><b>控制组</b>（cgroup）——限制进程能用的 CPU、内存和进程数。</div></div>
+  
+  
+  <div class="task"><h4>动手小任务：给一次脚本任务配最小权限</h4><ol><li>选定要处理的两份输入文件，先复制成副本。</li><li>建一个空输出目录，脚本只能读副本、写这里。</li><li>如果系统支持，用 Bubblewrap 或等效方式限制可见目录。</li><li>故意让脚本尝试读同目录下另一份文件，确认被拒绝。</li></ol><p class="win">做完的样子：脚本读不到未授权的文件，且原文件在运行后完全没有变化。</p></div>
+  <h3>不看答案，先回忆</h3>
+  <div class="quiz" data-a="1" data-why="可访问该账号的一切。"><div class="q">回忆题 1／3　不加限制地跑脚本，风险主要来自？</div><button class="opt" data-i="0">脚本一定会联网上传数据</button><button class="opt" data-i="1">脚本以当前账号身份运行。</button><button class="opt" data-i="2">脚本会修改系统时间</button><div class="fb"></div></div><div class="quiz" data-a="2" data-why="原件不受影响。"><div class="q">回忆题 2／3　“先复制输入、再建空输出目录”解决什么？</div><button class="opt" data-i="0">提高脚本运行速度</button><button class="opt" data-i="1">让模型看懂文件格式</button><button class="opt" data-i="2">让脚本只能读写被允许的文件。</button><div class="fb"></div></div><div class="quiz" data-a="0" data-why=""><div class="q">回忆题 3／3　为什么要单独限制网络与资源用量？</div><button class="opt" data-i="0">文件限制管不到网络访问和 CPU 内存占用</button><button class="opt" data-i="1">网络限制会自动包含文件限制</button><button class="opt" data-i="2">否则脚本不会退出</button><div class="fb"></div></div>
+  <h3>学完记一条</h3>
+  <p class="sub">掌握了什么、卡在哪——写两行就行，存在本机，也能随同步码带走。</p>
+  <textarea class="rec-got" placeholder="掌握了什么（一句话）"></textarea>
+  <textarea class="rec-stuck" placeholder="卡在哪 / 还想弄清什么"></textarea>
+  <p class="win" style="margin-top:12px">
+    <label><input type="checkbox" class="done" data-kp="KP44"> 标记学完</label>
+    <button class="btn donebtn" data-kp="KP44">✓ 学完这一节</button>
+  </p>
+  <div class="nav-links">主资料：第 5 章 §在用户电脑上运行生成的代码（book/chapter5.md L827–853）<br>看不懂、想换个说法、想结合你自己的项目——直接问老师（把这一节的名字报给它就行）。</div>
+  <div class="nav-links">速查：<a href="../reference/ref-coding.html">速查：让 Agent 写代码，但别让它乱动你的电脑</a> <a href="../reference/ref-safe.html">速查：安全、护栏与注入防御</a></div>
+  <div class="nav-links"><a href="0030-代码作为适配器与生成式-ui.html">← 上一节</a> <a href="0032-异步与事件驱动.html">下一节 →</a> <a href="../index.html#l-KP44">回总目录</a></div>
+</article>
+</div><script>/* 进度、自测、复习、同步 —— 离线可用，只用 localStorage */
+(function (w, d) {
+  var KEY = 'agentbook.v2';
+  var IV = [2, 7, 30, 60];
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function iso(dt) { return dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate()); }
+  function today() { return iso(new Date()); }
+  function addDays(s, n) { var dt = new Date(s + 'T00:00:00'); dt.setDate(dt.getDate() + n); return iso(dt); }
+  function days(a, b) { return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000); }
+  function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (!s) throw 0; s.d = s.d || {}; s.rv = s.rv || {}; s.rec = s.rec || {}; return s; } catch (e) { return { d: {}, rv: {}, rec: {} }; } }
+  var S = load();
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function recOf(kp) { return S.rec[kp] || (S.rec[kp] = { got: '', stuck: '' }); }
+  function rvN(kp) { return (S.rv[kp] || []).length; }
+  function nextDue(kp) {
+    if (!S.d[kp]) return null;
+    var base = rvN(kp) ? S.rv[kp][S.rv[kp].length - 1] : S.d[kp];
+    return addDays(base, IV[Math.min(rvN(kp), IV.length - 1)]);
+  }
+  function isDue(kp) { var n = nextDue(kp); return !!n && n <= today(); }
+  function b64e(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function b64d(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return decodeURIComponent(escape(atob(s))); }
+  function code() { return 'ABP2-' + b64e(JSON.stringify({ v: 2, t: today(), d: S.d, rv: S.rv, rec: S.rec })); }
+  function merge(raw) {
+    var txt = (raw || '').trim(), add = 0;
+    if (txt.indexOf('ABP2-') === 0) {
+      var o = JSON.parse(b64d(txt.slice(5)));
+      Object.keys(o.d || {}).forEach(function (k) { if (!S.d[k]) { S.d[k] = o.d[k]; add++; } });
+      Object.keys(o.rv || {}).forEach(function (k) { S.rv[k] = S.rv[k] || []; (o.rv[k] || []).forEach(function (x) { if (S.rv[k].indexOf(x) < 0) S.rv[k].push(x); }); });
+      Object.keys(o.rec || {}).forEach(function (k) { var r = recOf(k); if (!r.got && o.rec[k].got) r.got = o.rec[k].got; if (!r.stuck && o.rec[k].stuck) r.stuck = o.rec[k].stuck; });
+    } else if (txt.indexOf('ABP1-') === 0) {
+      var p = JSON.parse(b64d(txt.slice(5))), m = {};
+      (p.o || []).forEach(function (n) { m[pad(n).replace(/^0/, '')] = 1; });
+      (w.LESSON_META || []).forEach(function (L) { if (m[L.o] && !S.d[L.id]) { S.d[L.id] = p.t || today(); add++; } });
+    } else { throw new Error('同步码格式不对'); }
+    save(); return add;
+  }
+  function overwrite(raw) {
+    var txt = (raw || '').trim();
+    if (txt.indexOf('ABP2-') !== 0) throw new Error('覆盖导入需要 ABP2 同步码');
+    var o = JSON.parse(b64d(txt.slice(5)));
+    S = { d: o.d || {}, rv: o.rv || {}, rec: o.rec || {} }; save();
+  }
+  function markDone(kp, on) {
+    if (on === false) { delete S.d[kp]; delete S.rv[kp]; }
+    else if (!S.d[kp]) { S.d[kp] = today(); S.rv[kp] = []; }
+    save(); render();
+  }
+  function finishReview(kp) { S.rv[kp] = S.rv[kp] || []; if (S.rv[kp].indexOf(today()) < 0) S.rv[kp].push(today()); save(); render(); }
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function label(kp) {
+    if (!S.d[kp]) return '<span class="pill">未学</span>';
+    if (isDue(kp)) return '<span class="pill due">待复习 ' + nextDue(kp) + '</span>';
+    return '<span class="pill ok">已完成 ' + S.d[kp] + '</span>';
+  }
+  function render() {
+    var M = w.LESSON_META || [];
+    M.forEach(function (L) {
+      var el = d.getElementById('c-' + L.id); if (el) {
+        var b = el.querySelector('.stat'); if (b) b.innerHTML = label(L.id);
+        var cb = el.querySelector('input.done'); if (cb) cb.checked = !!S.d[L.id];
+      }
+      var art = d.getElementById('l-' + L.id);
+      if (art) {
+        var st = art.querySelector('.stat'); if (st) st.innerHTML = label(L.id);
+        var cb2 = art.querySelector('input.done'); if (cb2) cb2.checked = !!S.d[L.id];
+        var r = recOf(L.id), g = art.querySelector('.rec-got'), s2 = art.querySelector('.rec-stuck');
+        if (g && g.value !== r.got && !g.dataset.touched) g.value = r.got;
+        if (s2 && s2.value !== r.stuck && !s2.dataset.touched) s2.value = r.stuck;
+      }
+    });
+    var due = M.filter(function (L) { return isDue(L.id); });
+    var first = M.filter(function (L) { return !S.d[L.id]; })[0];
+    var h = d.getElementById('hero');
+    if (h) {
+      var minutes = 0, parts = [];
+      if (first) { parts.push('新课 1 节'); minutes += 10; }
+      if (due.length) { parts.push('复习 ' + due.length + ' 节'); minutes += Math.min(due.length, 4) * 3; }
+      parts.push('随手记 2 分钟'); minutes += 2;
+      h.innerHTML = '<div class="now">' + (first ? '现在学：' + esc(first.t) + '（第 ' + first.o + ' 节）' : '46 节都学完了，今天只做复习') + '</div>' +
+        '<div class="meta">今日建议用时约 ' + minutes + ' 分钟：' + parts.join(' + ') + '</div>' +
+        '<div class="meta">' + (due.length ? due.length + ' 节到期复习，去「复习」页看一眼。' : '没有到期复习。') + '</div>';
+    }
+    var rl = d.getElementById('reviewList');
+    if (rl) rl.innerHTML = due.length ? due.map(function (L) {
+      return '<div class="card"><h3>' + L.o + '. ' + esc(L.t) + '</h3><div class="row">上次完成 ' + S.d[L.id] + '，应复习 ' + nextDue(L.id) + '</div>' +
+        '<p class="row">不看答案，回答这节的 ' + L.qn + ' 道回忆题。</p><button class="btn small" data-goto="' + L.id + '">去作答</button> <button class="btn ghost small" data-rvdone="' + L.id + '">完成复习</button> ' + label(L.id) + '</div>';
+    }).join('') : '<p class="sub">今天没有到期复习。学完一节后会在第 2、7、30 天提醒你回来做回忆题。</p>';
+    var rcount = d.getElementById('reviewCount');
+    if (rcount) rcount.textContent = due.length ? '（' + due.length + '）' : '';
+    var pct = d.getElementById('progressBar');
+    if (pct) { var doneN = M.filter(function (L) { return S.d[L.id]; }).length; pct.textContent = '已完成 ' + doneN + ' / ' + M.length + ' 节'; }
+    var rl2 = d.getElementById('recList');
+    if (rl2) rl2.innerHTML = Object.keys(S.rec).filter(function (k) { return S.rec[k].got || S.rec[k].stuck; }).sort().map(function (k) {
+      var L = M.filter(function (x) { return x.id === k; })[0] || { t: k, o: '' };
+      return '<div class="card"><h3>' + L.o + '. ' + esc(L.t) + '</h3><div class="row">学到了：' + esc(S.rec[k].got || '—') + '</div><div class="row">卡在：' + esc(S.rec[k].stuck || '—') + '</div></div>';
+    }).join('') || '<p class="sub">还没有学习记录。每节底部有两行手写框，写完自动存在本机。</p>';
+  }
+  function onQuiz(e) {
+    var b = e.target.closest ? e.target.closest('.opt') : null; if (!b) return;
+    var box = b.closest('.quiz'), a = +box.dataset.a, i = +b.dataset.i, fb = box.querySelector('.fb');
+    Array.prototype.forEach.call(box.querySelectorAll('.opt'), function (o) { o.classList.remove('good', 'wrong'); o.disabled = false; });
+    if (i === a) { b.classList.add('good'); fb.textContent = '对了。' + (box.dataset.why || ''); }
+    else { b.classList.add('wrong'); var g = box.querySelector('.opt[data-i="' + a + '"]'); if (g) g.classList.add('good'); fb.textContent = '再想想。正确答案是上面标绿的那条。' + (box.dataset.why || ''); }
+    box.dataset.tried = '1';
+  }
+  function onClick(e) {
+    var t = e.target;
+    if (t.dataset.goto) { var art = d.getElementById('l-' + t.dataset.goto); if (art) { show('catalog'); art.hidden = false; art.scrollIntoView({ block: 'start' }); } }
+    if (t.dataset.rvdone) { finishReview(t.dataset.rvdone); return; }
+    var cb = t.classList.contains('donebtn') ? t : null;
+    if (cb) { var kp = cb.dataset.kp, on = !S.d[kp]; markDone(kp, on); cb.textContent = on ? '↺ 撤销完成' : '✓ 学完这一节'; }
+    if (t.id === 'expBtn') { var c = code(); d.getElementById('expCode').value = c; }
+    if (t.id === 'impMerge' || t.id === 'impOver') {
+      try {
+        var v = d.getElementById('impCode').value;
+        if (t.id === 'impMerge') { var n = merge(v); d.getElementById('impMsg').textContent = '已合并，新增 ' + n + ' 节完成记录。'; }
+        else { overwrite(v); d.getElementById('impMsg').textContent = '已按同步码整体覆盖。'; }
+        render();
+      } catch (err) { d.getElementById('impMsg').textContent = '导入失败：' + err.message; }
+    }
+    if (t.dataset.tab) { show(t.dataset.tab); }
+  }
+  function show(id) {
+    Array.prototype.forEach.call(d.querySelectorAll('.tabs button'), function (b) { b.setAttribute('aria-selected', b.dataset.tab === id ? 'true' : 'false'); });
+    Array.prototype.forEach.call(d.querySelectorAll('[data-panel]'), function (p) { p.hidden = p.dataset.panel !== id; });
+    if (id !== 'catalog') Array.prototype.forEach.call(d.querySelectorAll('.lesson'), function (a) { a.hidden = true; });
+  }
+  function onEdit(e) {
+    var t = e.target; if (t.classList.contains('rec-got') || t.classList.contains('rec-stuck')) {
+      t.dataset.touched = '1'; var art = t.closest('.lesson'); if (!art) return;
+      var kp = art.dataset.kp, r = recOf(kp);
+      if (t.classList.contains('rec-got')) r.got = t.value; else r.stuck = t.value;
+      save();
+    }
+  }
+  d.addEventListener('click', onQuiz, false);
+  d.addEventListener('click', onClick, false);
+  d.addEventListener('input', onEdit, false);
+  if (d.readyState !== 'loading') render(); else d.addEventListener('DOMContentLoaded', render);
+  w.ABP = { state: S, save: save, render: render, markDone: markDone, finishReview: finishReview, code: code, merge: merge, overwrite: overwrite, nextDue: nextDue, isDue: isDue, show: show };
+})(window, document);
+</script></body></html>
