@@ -77,7 +77,7 @@ footer{color:var(--mut);font-size:.84rem;margin-top:36px;border-top:1px solid va
 <section data-panel="today">
  <div class="card"><h3>今天怎么用</h3>
  <p>打开先看上面那句「现在学」。点进去读完一节，做一次动手小任务，回答回忆题，最后写两行记录并点「学完这一节」。</p>
- <p class="sub">学完的节会在第 2、7、30 天出现在「复习」里；复习就是不看答案重做那几道回忆题。进度只存本机，换设备用「进度与同步」里的同步码。</p>
+ <p class="sub">学完的节会在第 2、7、30 天出现在「复习」里；复习就是不看答案重做那几道回忆题。进度先存本机，配置好私有 Gist 后会自动多端同步（见「进度与同步」）。</p>
  <p id="progressBar" class="sub"></p></div>
 </section>
 
@@ -1475,14 +1475,25 @@ print(llm(prompt + "\n问题：" + query))</code></pre><p class="win">跑出来�
 
 <section data-panel="sync" hidden>
  <h2>进度与同步</h2>
- <p>进度、复习时间和学习记录都只存在这台设备的浏览器里。换设备（或换浏览器、换网址）时，用同步码搬家：</p>
+ <p>进度默认存在这台设备的浏览器里；填一次 GitHub token 后会自动存进你自己的私有 Gist，另一台设备填同一个 Gist 地址和同一个 token 就自动对齐。建议先建一个只勾 gist 读写的细粒度 token（GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens，Account permissions 里给 Gists 读写权限）。</p>
+ <p><b>1. token（只存本机）</b><input class="code" id="tokInput" type="password" autocomplete="off" placeholder="粘贴 GitHub 细粒度 token（只勾 gist 读写）"><button class="btn small" id="saveTok">保存到本机</button></p>
+ <p><b>2. 私有 Gist</b>已有就填地址，没有就点「新建私有 Gist」。</p>
+ <p><input class="code" id="gistInput" placeholder="https://gist.github.com/… 或 Gist id"><button class="btn small" id="useGist">使用这个 Gist</button> <button class="btn ghost small" id="createGist">新建私有 Gist</button></p>
+ <p><b>3. 同步</b><button class="btn small" id="syncNow">立即同步</button> <button class="btn ghost small" id="forgetSync">清除本机 token</button></p>
+ <p class="sub">设备名：<input class="code" id="devInput" placeholder="给这台设备起个名，例如 手机 / 公司电脑"></p>
+ <p><b id="syncLine">未配置</b></p>
+ <p class="sub" id="syncMeta"></p>
+ <div id="conflictList"></div>
+ <p class="sub" id="syncMsg"></p>
+ <p class="sub">合并规则：每个知识点取最后完成时间，两台设备都做过就取较晚的那次，上面会列出哪一端覆盖了哪一端；撤销完成只在本机生效、不传出去；勾选和自测都先写本机，断网照常记，联网后自动补同步。</p>
+ <h3>兜底：同步码</h3>
  <p><b>导出：</b>点下面按钮生成一串以 ABP2- 开头的码，复制走。</p>
  <p><input class="code" id="expCode" readonly placeholder="点右边的按钮生成同步码"><button class="btn small" id="expBtn">生成同步码</button></p>
- <p><b>导入：</b>把另一台设备上复制的码粘进来。合并＝只补不删；覆盖＝整份替换为本码里的内容。</p>
+ <p><b>导入：</b>把另一台设备上复制的码粘进来。合并＝只补不删；覆盖＝整份替换为本码里的内容。旧的 ABP2- / ABP1- 码可以直接粘。</p>
  <p><textarea id="impCode" placeholder="粘贴 ABP2-… 同步码"></textarea>
  <button class="btn small" id="impMerge">合并导入</button> <button class="btn ghost small" id="impOver">覆盖导入</button></p>
  <p class="sub" id="impMsg"></p>
- <p class="sub">注意：双击打开的本地文件和这个网页属于两个不同来源，进度各自独立，靠同步码对齐。</p>
+ <p class="sub">token 只存在这台设备的 localStorage 里，不会写进页面源码或仓库；进度数据放在你自己的私有 Gist。注意：双击打开的本地文件和这个网页属于两个不同来源，各自的 token 要各填一次，进度存在同一个 Gist 里就会自动合并。</p>
 </section>
 
 <section data-panel="mission" hidden>
@@ -1497,65 +1508,269 @@ print(llm(prompt + "\n问题：" + query))</code></pre><p class="win">跑出来�
 <footer>参考：bojieli/ai-agent-book（本机 commit 2290708c）第 1–10 章；每节末尾标注了原文位置。</footer>
 </div>
 <script>window.LESSON_META=[{"id": "KP01", "o": 1, "t": "Agent 三要素与 ReAct 循环", "ch": "第 1 章", "qn": 3, "hook": "这节把“Agent 到底是什么”说成一句人话：模型负责想，上下文负责告诉它此刻该看什么，工具负责替它动手。学完你能给自己项目里的 Agent 画出这三块，并看懂 ReAct 循环为什么能反复干活。", "rv": 2}, {"id": "KP02", "o": 2, "t": "Harness 工程：五项功能与全书对应", "ch": "第 1 章", "qn": 3, "hook": "同一个模型，一套应用只能嘴上报数、另一套能拿出支付系统的回执——差距不在模型，在你围着模型搭的那层架子。学完你知道这层架子要管哪五件事。", "rv": 2}, {"id": "KP03", "o": 3, "t": "编排模式：工作流与自主", "ch": "第 1 章", "qn": 3, "hook": "下一步谁说了算——你写死，还是模型临场定？这节给你一把尺子，读完你能说清什么时候该用固定流程、什么时候该放开。", "rv": 2}, {"id": "KP04", "o": 4, "t": "API 上下文的四种消息角色", "ch": "第 2 章", "qn": 3, "hook": "模型看不见“刚才”，它只看见你这次发给它的那一整串消息。这节讲清四种角色各自装什么，读完你能自己拼出一条正确的请求。", "rv": 2}, {"id": "KP05", "o": 5, "t": "多轮工具调用：核心循环", "ch": "第 2 章", "qn": 3, "hook": "问一句“温哥华现在几点、天气怎样”，模型答不出来，因为它没有钟也没有温度计。这节看它怎么靠两次调用把答案凑出来。", "rv": 2}, {"id": "KP06", "o": 6, "t": "自己写出核心循环", "ch": "第 2 章", "qn": 3, "hook": "这一节把循环写成能跑的代码。看完你能自己搭出最小可跑的 Agent 循环，并知道每一行在干什么。", "rv": 2}, {"id": "KP07", "o": 7, "t": "KV Cache 原理与约束", "ch": "第 2 章", "qn": 3, "hook": "同一段开头的提示词，每次请求都要重算一遍，钱和时间都白花。这节讲清缓存能省下什么，以及怎么摆提示词才省得住。", "rv": 2}, {"id": "KP08", "o": 8, "t": "两层缓存与缓存作为架构约束", "ch": "第 2 章", "qn": 3, "hook": "缓存不只是省钱技巧，它已经反过来规定了你的提示词该怎么排。学完你会先定缓存边界，再动手写结构。", "rv": 2}, {"id": "KP09", "o": 9, "t": "系统提示词的组织方式", "ch": "第 2 章", "qn": 3, "hook": "系统提示词就是给 Agent 的员工手册。这节讲清手册该写哪几块、怎么写得让模型照做，读完你能把自己那坨提示词改成有条理的一页纸。", "rv": 2}, {"id": "KP10", "o": 10, "t": "工具定义与参数保真", "ch": "第 2 章", "qn": 3, "hook": "工具描述写得含糊，模型就不会用；参数在传的过程中被悄悄改掉，模型就会“找不到原文”。这节解决这两件事。", "rv": 2}, {"id": "KP11", "o": 11, "t": "提示注入与防御", "ch": "第 2 章", "qn": 3, "hook": "网页里也可能藏着“命令”，Agent 读到就会照做。这节讲清这种攻击怎么发生，以及你该在哪几处上锁。", "rv": 2}, {"id": "KP12", "o": 12, "t": "Agent Skills 与渐进式披露", "ch": "第 2 章", "qn": 3, "hook": "一个 Agent 又要退款、又要改代码、又要排文档，说明全塞进去会挤爆窗口。这节讲怎么让它“用到哪本手册才拿哪本”。", "rv": 2}, {"id": "KP13", "o": 13, "t": "Agent 状态栏", "ch": "第 2 章", "qn": 3, "hook": "用户问“能不能再打一次”，Agent 得先知道已经打了几次、还剩几次。这节讲这份“手机顶栏”式的状态摘要怎么记、放在哪、代价是什么。", "rv": 2}, {"id": "KP14", "o": 14, "t": "上下文压缩与子 Agent 隔离", "ch": "第 2 章", "qn": 3, "hook": "读到第十份长网页时窗口满了，你得决定留下什么、扔掉什么。这节给你一套不靠感觉的判断法。", "rv": 2}, {"id": "KP15", "o": 15, "t": "用户记忆生命周期与四种存储格式", "ch": "第 3 章", "qn": 3, "hook": "“下周我在国外，银行文件请发邮件”这句话，存错了以后就会一直误用。这节讲记忆该拆成哪几块。", "rv": 2}, {"id": "KP16", "o": 16, "t": "记忆压缩、隐私与日志脱敏", "ch": "第 3 章", "qn": 3, "hook": "同一个人提了十次“靠窗”，不代表他偏好强十倍。这节讲怎么把重复的碎话整理成可信的偏好，同时不把隐私写进日志。", "rv": 2}, {"id": "KP17", "o": 17, "t": "分块策略与稠密嵌入", "ch": "第 3 章", "qn": 3, "hook": "商店改过退款政策，模型没见过新版本，但它照样能答对——前提是先把资料切成小块、再用向量检索出来。这节讲这条管道的前两段。", "rv": 2}, {"id": "KP18", "o": 18, "t": "稀疏表示与相关性评分", "ch": "第 3 章", "qn": 3, "hook": "搜型号、搜编号、搜术语，向量检索反而不如老办法。这节讲关键词检索凭什么还这么重要。", "rv": 2}, {"id": "KP19", "o": 19, "t": "混合检索与重排", "ch": "第 3 章", "qn": 3, "hook": "同一句问题，关键词检索一篇都没找回，向量却排第一；换个型号，反过来。这节讲怎么让两路互补。", "rv": 2}, {"id": "KP20", "o": 20, "t": "结构化索引：RAPTOR 与 GraphRAG", "ch": "第 3 章", "qn": 3, "hook": "手册里有章节，法律里有引用，论文里有依赖关系。这节讲怎么把这些结构留在索引里，让查询既能看细节又能看全局。", "rv": 2}, {"id": "KP21", "o": 21, "t": "Agentic RAG", "ch": "第 3 章", "qn": 3, "hook": "问“售后电话是多少”，查一次就够；问“我这型号能不能按上月条款换货”，得让 Agent 自己接着查。这节讲什么时候该放开检索。", "rv": 2}, {"id": "KP22", "o": 22, "t": "上下文感知检索", "ch": "第 3 章", "qn": 3, "hook": "片段里写着“该公司收入增长了 3%”，可整段没有公司名也没有年份，检索自然对不上。这节讲怎么给片段补上背景。", "rv": 2}, {"id": "KP23", "o": 23, "t": "工具分类与通用设计原则", "ch": "第 4 章", "qn": 3, "hook": "模型只负责选下一步，真正读写数据的是邮箱服务。这节把工具分成五类，并给你一套设计原则。", "rv": 2}, {"id": "KP24", "o": 24, "t": "MCP 协议与工具生态", "ch": "第 4 章", "qn": 3, "hook": "同一个外部服务，换个模型框架就要重写一遍工具描述——MCP 就是来终结这件事的。这节讲清宿主、客户端、服务器三个角色。", "rv": 2}, {"id": "KP25", "o": 25, "t": "工具规模化与主动发现", "ch": "第 4 章", "qn": 3, "hook": "五个 MCP 服务器一共 58 个工具，光定义就要五万多 token。这节讲怎么把工具目录塞进窗口还不炸。", "rv": 2}, {"id": "KP26", "o": 26, "t": "感知、执行、协作三类工具", "ch": "第 4 章", "qn": 3, "hook": "搜索返回一条摘要，够你找到报告，但看不出金额单位。这节讲感知工具该返回多少，以及不够时怎么接着读。", "rv": 2}, {"id": "KP27", "o": 27, "t": "Coding Agent 流程与错误恢复", "ch": "第 5 章", "qn": 3, "hook": "把代码生成当成通用 Agent 的底座，很多任务就从“做不了”变成“写个脚本就行”。这节看流程和出错怎么救。", "rv": 2}, {"id": "KP28", "o": 28, "t": "代码作为思考工具与规则约束", "ch": "第 5 章", "qn": 3, "hook": "同一份数据能算出 1/10 也能算出 1/2，两个都“运行成功”。这节讲代码作为思考工具时，先该确认什么。", "rv": 2}, {"id": "KP29", "o": 29, "t": "代码驱动多媒体生成", "ch": "第 5 章", "qn": 3, "hook": "做 PPT 时最烦的是改一版就要重排一遍。这节讲用代码生成内容，让版面和样式变成可以批量改的参数。", "rv": 2}, {"id": "KP30", "o": 30, "t": "代码作为适配器与生成式 UI", "ch": "第 5 章", "qn": 3, "hook": "上游给的是 2500，报表要显示 25。解析成功不代表含义正确——这节讲代码怎么当系统之间的翻译，以及怎么让界面按需生成。", "rv": 2}, {"id": "KP44", "o": 31, "t": "沙盒改表：在用户电脑上跑生成代码", "ch": "第 5 章", "qn": 3, "hook": "让助手在你电脑上跑脚本改表格很方便，但它默认能访问你账号下所有文件。这节讲怎么把它关进小盒子。", "rv": 2}, {"id": "KP31", "o": 32, "t": "异步与事件驱动", "ch": "第 6 章", "qn": 3, "hook": "现在的 Agent 常常是“世界来找它”，而不是它一直等指令。这节讲异步、事件触发和身份隔离。", "rv": 2}, {"id": "KP45", "o": 33, "t": "接入层：多种来源，一种事件", "ch": "第 6 章", "qn": 3, "hook": "同一笔退款，对话、群消息、Webhook、Kafka 四条路都来了。这节讲怎么让它们进来之后长成一个样子。", "rv": 2}, {"id": "KP46", "o": 34, "t": "语音范式与工具路由", "ch": "第 6 章", "qn": 3, "hook": "打电话时对方一停顿你就想插话，可语音 Agent 常常“等你说完才动”。这节讲三种交互范式和快慢思考的分工。", "rv": 2}, {"id": "KP32", "o": 35, "t": "Computer Use 的动作空间与定位", "ch": "第 6 章", "qn": 3, "hook": "你要 Agent 改网页上的收件地址，它刚要点，登录框弹出来了——原来那个按钮已经不在原地。这节讲怎么让动作跟得上眼前的界面。", "rv": 2}, {"id": "KP33", "o": 36, "t": "评估任务解剖与 Pass@k / Pass^k", "ch": "第 7 章", "qn": 3, "hook": "一次成功不代表可靠，运气好也算过。这节讲怎么用两个指标把“能跑通”和“靠得住”分开看。", "rv": 2}, {"id": "KP34", "o": 37, "t": "评估环境与数据集设计", "ch": "第 7 章", "qn": 3, "hook": "第一次运行已经改了数据库，再跑一次就分不清结果变化是模型的问题还是环境脏了。这节讲环境、数据集、验证器和防泄漏。", "rv": 2}, {"id": "KP35", "o": 38, "t": "LLM-as-a-Judge 与失败归因", "ch": "第 7 章", "qn": 3, "hook": "答案对不对程序能查，但“讲得清不清楚”怎么查？这节讲两套判据怎么配合，以及怎么定位第一个错在哪。", "rv": 2}, {"id": "KP36", "o": 39, "t": "统计显著性与成本分析", "ch": "第 7 章", "qn": 3, "hook": "多轮对话的账单不是线性涨的，而是近似平方涨。这节讲怎么拆解成本，以及多小的差距才算真的变好。", "rv": 2}, {"id": "KP37", "o": 40, "t": "四阶段全景与 SFT/RL 区别", "ch": "第 8 章", "qn": 3, "hook": "同样在调参数，喂什么料、让谁写答案、怎么打分，决定模型学到的是“像”还是“对”。这节讲四个阶段各干什么。", "rv": 2}, {"id": "KP38", "o": 41, "t": "奖励设计与多轮信用分配", "ch": "第 8 章", "qn": 3, "hook": "算 24 点时模型能在脑子里推完，街景导航却必须走到路口才看得见那条街。这节讲多轮任务怎么给分，以及“做完了”该不该信。", "rv": 2}, {"id": "KP39", "o": 42, "t": "持续进化的四种方法", "ch": "第 9 章", "qn": 3, "hook": "哪些运行轨迹值得拿来学？这节给一套判断法，以及经验可以沉淀到哪四个地方。", "rv": 2}, {"id": "KP40", "o": 43, "t": "持续进化闭环与安全边界", "ch": "第 9 章", "qn": 3, "hook": "同一条例外总被删掉，那要改的就不是那条例外，而是整理条目的方法。这节讲把进化做成闭环，以及边界在哪。", "rv": 2}, {"id": "KP41", "o": 44, "t": "上下文经济学与角色组织", "ch": "第 10 章", "qn": 3, "hook": "先想象一个能独自翻完整本书的超级大脑；如果它做得到，分工就是白花钱。这节讲什么时候该拆成多 Agent。", "rv": 2}, {"id": "KP42", "o": 45, "t": "交接、协作模式与收尾", "ch": "第 10 章", "qn": 3, "hook": "两个 Agent 各改各的，最后合不到一起。这节讲交接传什么、协作有哪几种模式，以及怎么收尾。", "rv": 2}, {"id": "KP43", "o": 46, "t": "失败模式、A2A 与 Agent 社会", "ch": "第 10 章", "qn": 3, "hook": "多 Agent 失败很少是模型不聪明，而是分工与交接漏了环。这节列六种典型故障，再看跨组织协作要什么协议。", "rv": 2}];</script>
-<script>/* 进度、自测、复习、同步 —— 离线可用，只用 localStorage */
+<script>/* 进度、自测、复习、多端自动同步（GitHub 私有 Gist）—— 断网也能记，联网自动补同步 */
 (function (w, d) {
-  var KEY = 'agentbook.v2';
+  var K_STATE = 'agentbook.v3', K_V2 = 'agentbook.v2', K_CFG = 'agentbook.sync.v1';
   var IV = [2, 7, 30, 60];
+  var API = 'https://api.github.com', GISTFILE = 'agentbook-progress.json';
+
+  /* ---------- 时间小工具 ---------- */
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
   function iso(dt) { return dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate()); }
   function today() { return iso(new Date()); }
+  function nowISO() { return new Date().toISOString(); }
+  function dISO(s) { var dt = new Date(String(s) + 'T00:00:00'); return isNaN(dt) ? nowISO() : dt.toISOString(); }
   function addDays(s, n) { var dt = new Date(s + 'T00:00:00'); dt.setDate(dt.getDate() + n); return iso(dt); }
   function days(a, b) { return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000); }
-  function load() { try { var s = JSON.parse(localStorage.getItem(KEY)); if (!s) throw 0; s.d = s.d || {}; s.rv = s.rv || {}; s.rec = s.rec || {}; return s; } catch (e) { return { d: {}, rv: {}, rec: {} }; } }
+  function dateOf(t) { if (!t) return today(); var dt = new Date(t); return isNaN(dt) ? String(t).slice(0, 10) : iso(dt); }
+  function timeOf(t) { if (!t) return '—'; var dt = new Date(t); if (isNaN(dt)) return '—'; return pad(dt.getMonth() + 1) + '-' + pad(dt.getDate()) + ' ' + pad(dt.getHours()) + ':' + pad(dt.getMinutes()); }
+  function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  /* ---------- 本机进度状态 ---------- */
+  function blank() { return { v: 3, d: {}, rv: {}, rec: {}, del: {} }; }
+  function ent(x, o) { if (typeof x === 'string') return { t: dISO(x), o: o || '旧版' }; if (x && x.t) return { t: x.t, o: x.o || o || '' }; return { t: '', o: o || '' }; }
+  function load() {
+    var raw = null, s = null;
+    try { raw = JSON.parse(localStorage.getItem(K_STATE)); } catch (e) { }
+    if (raw && raw.d) { s = raw; s.d = s.d || {}; s.rv = s.rv || {}; s.rec = s.rec || {}; s.del = s.del || {}; return s; }
+    s = blank();
+    var v2 = null;
+    try { v2 = JSON.parse(localStorage.getItem(K_V2)); } catch (e) { }
+    if (v2 && v2.d) {
+      Object.keys(v2.d).forEach(function (k) { s.d[k] = { t: dISO(v2.d[k]), o: '旧版记录' }; });
+      Object.keys(v2.rv || {}).forEach(function (k) { s.rv[k] = (v2.rv[k] || []).map(function (x) { return { t: dISO(x), o: '旧版记录' }; }); });
+      Object.keys(v2.rec || {}).forEach(function (k) { var r = v2.rec[k] || {}; s.rec[k] = { got: r.got || '', stuck: r.stuck || '', t: '' }; });
+      try { localStorage.setItem(K_STATE, JSON.stringify(s)); } catch (e) { }
+    }
+    return s;
+  }
   var S = load();
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-  function recOf(kp) { return S.rec[kp] || (S.rec[kp] = { got: '', stuck: '' }); }
+  function save() { try { localStorage.setItem(K_STATE, JSON.stringify(S)); } catch (e) { } }
+
+  /* ---------- 同步配置：只存在这台设备的 localStorage ---------- */
+  function guessName() {
+    var ua = (w.navigator && navigator.userAgent) || '';
+    if (/iPhone|iPad|iPod/i.test(ua)) return 'iPhone/iPad';
+    if (/Android/i.test(ua)) return 'Android';
+    if (/Macintosh/i.test(ua)) return 'Mac';
+    if (/Windows/i.test(ua)) return 'Windows';
+    return '浏览器';
+  }
+  function loadCfg() {
+    var c = null;
+    try { c = JSON.parse(localStorage.getItem(K_CFG)); } catch (e) { }
+    if (!c) c = {};
+    if (!c.devId) c.devId = 'dev-' + Math.random().toString(36).slice(2, 8);
+    if (!c.devName) c.devName = guessName();
+    c.token = c.token || ''; c.gistId = c.gistId || ''; c.lastSync = c.lastSync || ''; c.lastErr = ''; c.conflicts = c.conflicts || []; c.dirty = !!c.dirty;
+    return c;
+  }
+  var C = loadCfg();
+  function saveCfg() { try { localStorage.setItem(K_CFG, JSON.stringify(C)); } catch (e) { } }
+  function configured() { return !!(C.token && C.gistId); }
+  function markDirty() { C.dirty = true; saveCfg(); paintSync(); }
+
+  /* ---------- 学习进度读写 ---------- */
+  function recOf(kp) { return S.rec[kp] || (S.rec[kp] = { got: '', stuck: '', t: '' }); }
   function rvN(kp) { return (S.rv[kp] || []).length; }
   function nextDue(kp) {
     if (!S.d[kp]) return null;
-    var base = rvN(kp) ? S.rv[kp][S.rv[kp].length - 1] : S.d[kp];
+    var base = rvN(kp) ? dateOf(S.rv[kp][S.rv[kp].length - 1].t) : dateOf(S.d[kp].t);
     return addDays(base, IV[Math.min(rvN(kp), IV.length - 1)]);
   }
   function isDue(kp) { var n = nextDue(kp); return !!n && n <= today(); }
-  function b64e(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
-  function b64d(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return decodeURIComponent(escape(atob(s))); }
-  function code() { return 'ABP2-' + b64e(JSON.stringify({ v: 2, t: today(), d: S.d, rv: S.rv, rec: S.rec })); }
-  function merge(raw) {
-    var txt = (raw || '').trim(), add = 0;
-    if (txt.indexOf('ABP2-') === 0) {
-      var o = JSON.parse(b64d(txt.slice(5)));
-      Object.keys(o.d || {}).forEach(function (k) { if (!S.d[k]) { S.d[k] = o.d[k]; add++; } });
-      Object.keys(o.rv || {}).forEach(function (k) { S.rv[k] = S.rv[k] || []; (o.rv[k] || []).forEach(function (x) { if (S.rv[k].indexOf(x) < 0) S.rv[k].push(x); }); });
-      Object.keys(o.rec || {}).forEach(function (k) { var r = recOf(k); if (!r.got && o.rec[k].got) r.got = o.rec[k].got; if (!r.stuck && o.rec[k].stuck) r.stuck = o.rec[k].stuck; });
-    } else if (txt.indexOf('ABP1-') === 0) {
-      var p = JSON.parse(b64d(txt.slice(5))), m = {};
-      (p.o || []).forEach(function (n) { m[pad(n).replace(/^0/, '')] = 1; });
-      (w.LESSON_META || []).forEach(function (L) { if (m[L.o] && !S.d[L.id]) { S.d[L.id] = p.t || today(); add++; } });
-    } else { throw new Error('同步码格式不对'); }
-    save(); return add;
-  }
-  function overwrite(raw) {
-    var txt = (raw || '').trim();
-    if (txt.indexOf('ABP2-') !== 0) throw new Error('覆盖导入需要 ABP2 同步码');
-    var o = JSON.parse(b64d(txt.slice(5)));
-    S = { d: o.d || {}, rv: o.rv || {}, rec: o.rec || {} }; save();
-  }
   function markDone(kp, on) {
-    if (on === false) { delete S.d[kp]; delete S.rv[kp]; }
-    else if (!S.d[kp]) { S.d[kp] = today(); S.rv[kp] = []; }
-    save(); render();
+    if (on === false) {
+      delete S.d[kp]; delete S.rv[kp];
+      S.del[kp] = { t: nowISO(), o: C.devName };          /* 本机删除：不推给别的设备 */
+    } else if (!S.d[kp]) {
+      S.d[kp] = { t: nowISO(), o: C.devName };
+      S.rv[kp] = [];
+      delete S.del[kp];
+    }
+    save(); markDirty(); render(); scheduleSync();
   }
-  function finishReview(kp) { S.rv[kp] = S.rv[kp] || []; if (S.rv[kp].indexOf(today()) < 0) S.rv[kp].push(today()); save(); render(); }
-  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function finishReview(kp) {
+    S.rv[kp] = S.rv[kp] || [];
+    S.rv[kp].push({ t: nowISO(), o: C.devName });
+    save(); markDirty(); render(); scheduleSync();
+  }
+  function touchRec(kp, kind, val) {
+    var r = recOf(kp);
+    r[kind] = val; r.t = nowISO();
+    save(); markDirty(); scheduleSync();
+  }
+
+  /* ---------- 合并：每个知识点取最后完成时间，冲突记录是哪端覆盖的 ---------- */
+  function payload() {
+    return { v: 3, app: 'agentbook', dev: { id: C.devId, name: C.devName }, updated: nowISO(), d: S.d, rv: S.rv, rec: S.rec };
+  }
+  function mergeRemote(rem) {
+    var res = { add: 0, upd: 0, conf: [], kept: 0 };
+    rem = rem || {};
+    var rd = rem.d || {}, rrv = rem.rv || {}, rrec = rem.rec || {};
+    Object.keys(rd).forEach(function (k) {
+      var r = ent(rd[k], '另一台设备'), l = S.d[k];
+      if (S.del[k] && (!r.t || S.del[k].t > r.t)) { res.kept++; return; }   /* 本机撤销得晚，就不复活 */
+      if (!l) { S.d[k] = r; res.add++; return; }
+      if (r.t > l.t) { res.conf.push({ kp: k, win: 'remote', l: l, r: r }); S.d[k] = r; res.upd++; }
+      else if (l.t > r.t) { res.conf.push({ kp: k, win: 'local', l: l, r: r }); }
+    });
+    Object.keys(rrv).forEach(function (k) {
+      var list = S.rv[k] || (S.rv[k] = []);
+      (rrv[k] || []).forEach(function (x) {
+        var e = ent(x, '另一台设备'), has = false;
+        for (var i = 0; i < list.length; i++) { if (list[i].t === e.t) { has = true; break; } }
+        if (!has) { list.push(e); res.upd++; }
+      });
+      list.sort(function (a, b) { return a.t < b.t ? -1 : 1; });
+    });
+    Object.keys(rrec).forEach(function (k) {
+      var r = rrec[k] || {}, l = S.rec[k];
+      if (!l) { S.rec[k] = { got: r.got || '', stuck: r.stuck || '', t: r.t || '' }; return; }
+      var newer = (r.t || '') > (l.t || '') ? r : l;
+      S.rec[k] = {
+        got: newer.got || l.got || r.got || '',
+        stuck: newer.stuck || l.stuck || r.stuck || '',
+        t: (r.t || '') > (l.t || '') ? r.t : l.t
+      };
+    });
+    if (res.conf.length) {
+      C.conflicts = res.conf.slice(0, 30).concat(C.conflicts || []).slice(0, 30);
+    }
+    return res;
+  }
+
+  /* ---------- GitHub Gist 读写 ---------- */
+  function req(method, path, body, viaQuery) {
+    if (!w.fetch) return Promise.reject(new Error('这个浏览器不支持自动同步，仍可只用本机进度'));
+    var url = API + path;
+    if (viaQuery && C.token) url += (path.indexOf('?') < 0 ? '?' : '&') + 'access_token=' + encodeURIComponent(C.token);
+    var h = { 'Accept': 'application/vnd.github+json' };
+    if (body) h['Content-Type'] = 'application/json';
+    if (!viaQuery && C.token) h['Authorization'] = 'token ' + C.token;
+    var opt = { method: method, headers: h };
+    if (body) opt.body = JSON.stringify(body);
+    return fetch(url, opt).then(function (r) {
+      if (r.ok) return r.json();
+      return r.text().then(function (t) {
+        var why = r.status === 401 ? 'token 无效或没勾 gist 权限'
+          : r.status === 404 ? '找不到这个 Gist，检查地址'
+            : r.status === 403 ? '权限不足或触发限流' : ('HTTP ' + r.status);
+        var e = new Error(why + (t ? '：' + String(t).replace(/\s+/g, ' ').slice(0, 120) : ''));
+        e.code = r.status;
+        throw e;
+      });
+    });
+  }
+  var busy = false, retryTimer = null;
+  function syncNow() {
+    if (!configured()) { paintSync(); return Promise.resolve('unconfigured'); }
+    if (!w.fetch) { C.lastErr = '这个浏览器不支持自动同步'; C.state = 'err'; paintSync(); return Promise.resolve('nofetch'); }
+    if (busy) return Promise.resolve('busy');
+    busy = true; C.state = 'syncing'; paintSync();
+    var viaQuery = false;
+    function round() {
+      return req('GET', '/gists/' + C.gistId, null, viaQuery).then(function (g) {
+        var rem = {};
+        try { var f = g && g.files && g.files[GISTFILE]; rem = JSON.parse((f && f.content) || '{}'); } catch (e) { rem = {}; }
+        var res = mergeRemote(rem);
+        save();
+        var files = {}; files[GISTFILE] = { content: JSON.stringify(payload(), null, 1) };
+        return req('PATCH', '/gists/' + C.gistId, { files: files }, viaQuery).then(function () { return res; });
+      });
+    }
+    return round().catch(function (err) {
+      if (!err.code && !viaQuery) { viaQuery = true; return round(); }   /* 预检被拦时改用查询参数兜底 */
+      throw err;
+    }).then(function (res) {
+      C.lastSync = nowISO(); C.lastErr = ''; C.dirty = false; C.state = 'ok';
+      C.lastMerge = { add: res.add, upd: res.upd, kept: res.kept };
+      saveCfg(); busy = false; render(); paintSync();
+      return 'ok';
+    }).catch(function (err) {
+      C.lastErr = (err && err.message) || '同步失败'; C.state = 'err';
+      saveCfg(); busy = false; paintSync();
+      if (retryTimer) clearTimeout(retryTimer);
+      retryTimer = setTimeout(function () { retryTimer = null; syncNow(); }, 60000);   /* 联网后自动补同步 */
+      return 'err';
+    });
+  }
+  var syncTimer = null;
+  function scheduleSync() {
+    if (!configured()) return;
+    if (syncTimer) clearTimeout(syncTimer);
+    syncTimer = setTimeout(function () { syncTimer = null; syncNow(); }, 8000);
+  }
+  function createGist() {
+    if (!C.token) { setMsg('先点「保存到本机」存好 token，再新建私有 Gist'); return; }
+    if (C.gistId) { setMsg('这台设备已经绑定了一个 Gist：' + C.gistId.slice(0, 8) + '…（要换就先清除）'); return; }
+    if (!w.fetch) { setMsg('这个浏览器不支持自动同步'); return; }
+    C.state = 'syncing'; paintSync();
+    var files = {}; files[GISTFILE] = { content: JSON.stringify(payload(), null, 1) };
+    req('POST', '/gists', { description: 'Agent 工程学习进度（私有）', public: false, files: files }).then(function (g) {
+      C.gistId = g.id; C.lastSync = nowISO(); C.lastErr = ''; C.dirty = false; C.state = 'ok'; C.lastMerge = { add: 0, upd: 0, kept: 0 };
+      saveCfg(); setMsg('已新建私有 Gist：' + g.id + '（另一台设备填这个地址和同一个 token 即可）'); paintSync();
+    }).catch(function (err) {
+      C.lastErr = (err && err.message) || '新建失败'; C.state = 'err'; saveCfg(); setMsg('新建失败：' + C.lastErr); paintSync();
+    });
+  }
+  function gistIdFrom(s) {
+    s = String(s || '').trim(); if (!s) return '';
+    var m = s.match(/\/([0-9a-f]{8,})/i) || s.match(/^([0-9a-f]{8,})$/i);
+    if (m) return m[1];
+    return /^[0-9a-zA-Z]{8,}$/.test(s) ? s : '';
+  }
+  function setMsg(t) { var el = d.getElementById('syncMsg'); if (el) el.textContent = t || ''; }
+
+  /* ---------- 界面渲染 ---------- */
+  function paintSync() {
+    var line = d.getElementById('syncLine');
+    if (!line) return;
+    var txt;
+    if (!configured()) txt = '未配置：在这台设备填一次 token（可顺手新建一个私有 Gist），以后自动同步';
+    else if (C.state === 'syncing') txt = '正在同步…';
+    else if (C.lastErr) txt = '同步失败：' + esc(C.lastErr);
+    else if (C.dirty) txt = '本机有未推送改动，联网后自动补同步';
+    else if (C.lastSync) txt = '已同步 · 上次 ' + timeOf(C.lastSync);
+    else txt = '已配置，等待首次同步';
+    line.innerHTML = txt;
+    var meta = d.getElementById('syncMeta');
+    if (meta) {
+      meta.textContent = '设备：' + (C.devName || '') + ' ｜ 私有 Gist：' + (C.gistId ? C.gistId.slice(0, 8) + '…' : '未设置')
+        + ' ｜ 上次同步：' + (C.lastSync ? timeOf(C.lastSync) : '—')
+        + ' ｜ 未推送改动：' + (C.dirty ? '有' : '无')
+        + (C.lastMerge ? ' ｜ 上次合并：新增 ' + C.lastMerge.add + '，更新 ' + C.lastMerge.upd : '');
+    }
+    var dl = d.getElementById('conflictList');
+    if (dl) {
+      var cs = (C.conflicts || []).slice(0, 8);
+      dl.innerHTML = cs.length ? '<p class="sub">最近合并里被改写的知识点（同一个知识点两台设备都做过，取较晚的那次）：</p>' + cs.map(function (c) {
+        var L = (w.LESSON_META || []).filter(function (x) { return x.id === c.kp; })[0] || { o: '?', t: c.kp };
+        return '<div class="row">第 ' + esc(L.o) + ' 节 ' + esc(L.t) + '：' + (c.win === 'local'
+          ? '本机 ' + esc(c.l.o || '') + ' ' + timeOf(c.l.t) + ' 覆盖了 ' + esc(c.r.o || '另一台设备') + ' 的 ' + timeOf(c.r.t)
+          : esc(c.r.o || '另一台设备') + ' ' + timeOf(c.r.t) + ' 覆盖了本机的 ' + timeOf(c.l.t)) + '</div>';
+      }).join('') : '';
+    }
+    var tk = d.getElementById('tokInput');
+    if (tk && d.activeElement !== tk) { tk.value = ''; tk.placeholder = C.token ? '已保存 token（重新粘贴可替换）' : '粘贴 GitHub 细粒度 token（只勾 gist 读写）'; }
+    var gi = d.getElementById('gistInput');
+    if (gi && d.activeElement !== gi && !gi.dataset.touched) gi.value = C.gistId || '';
+    var dn = d.getElementById('devInput');
+    if (dn && d.activeElement !== dn) dn.value = C.devName || '';
+    var btn = d.getElementById('syncNow');
+    if (btn) btn.textContent = C.state === 'syncing' ? '同步中…' : '立即同步';
+  }
   function label(kp) {
     if (!S.d[kp]) return '<span class="pill">未学</span>';
     if (isDue(kp)) return '<span class="pill due">待复习 ' + nextDue(kp) + '</span>';
-    return '<span class="pill ok">已完成 ' + S.d[kp] + '</span>';
+    return '<span class="pill ok">已完成 ' + dateOf(S.d[kp].t) + '</span>';
   }
   function render() {
     var M = w.LESSON_META || [];
     M.forEach(function (L) {
-      var el = d.getElementById('c-' + L.id); if (el) {
+      var el = d.getElementById('c-' + L.id);
+      if (el) {
         var b = el.querySelector('.stat'); if (b) b.innerHTML = label(L.id);
         var cb = el.querySelector('input.done'); if (cb) cb.checked = !!S.d[L.id];
       }
@@ -1582,7 +1797,7 @@ print(llm(prompt + "\n问题：" + query))</code></pre><p class="win">跑出来�
     }
     var rl = d.getElementById('reviewList');
     if (rl) rl.innerHTML = due.length ? due.map(function (L) {
-      return '<div class="card"><h3>' + L.o + '. ' + esc(L.t) + '</h3><div class="row">上次完成 ' + S.d[L.id] + '，应复习 ' + nextDue(L.id) + '</div>' +
+      return '<div class="card"><h3>' + L.o + '. ' + esc(L.t) + '</h3><div class="row">上次完成 ' + dateOf(S.d[L.id].t) + '，应复习 ' + nextDue(L.id) + '</div>' +
         '<p class="row">不看答案，回答这节的 ' + L.qn + ' 道回忆题。</p><button class="btn small" data-goto="' + L.id + '">去作答</button> <button class="btn ghost small" data-rvdone="' + L.id + '">完成复习</button> ' + label(L.id) + '</div>';
     }).join('') : '<p class="sub">今天没有到期复习。学完一节后会在第 2、7、30 天提醒你回来做回忆题。</p>';
     var rcount = d.getElementById('reviewCount');
@@ -1593,8 +1808,53 @@ print(llm(prompt + "\n问题：" + query))</code></pre><p class="win">跑出来�
     if (rl2) rl2.innerHTML = Object.keys(S.rec).filter(function (k) { return S.rec[k].got || S.rec[k].stuck; }).sort().map(function (k) {
       var L = M.filter(function (x) { return x.id === k; })[0] || { t: k, o: '' };
       return '<div class="card"><h3>' + L.o + '. ' + esc(L.t) + '</h3><div class="row">学到了：' + esc(S.rec[k].got || '—') + '</div><div class="row">卡在：' + esc(S.rec[k].stuck || '—') + '</div></div>';
-    }).join('') || '<p class="sub">还没有学习记录。每节底部有两行手写框，写完自动存在本机。</p>';
+    }).join('') || '<p class="sub">还没有学习记录。每节底部有两行手写框，写完自动存在本机、并同步到你的私有 Gist。</p>';
+    paintSync();
   }
+
+  /* ---------- 兜底：ABP2 / ABP1 同步码 ---------- */
+  function b64e(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function b64d(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return decodeURIComponent(escape(atob(s))); }
+  function code() {
+    var dd = {}, rv = {};
+    Object.keys(S.d).forEach(function (k) { dd[k] = dateOf(S.d[k].t); });
+    Object.keys(S.rv).forEach(function (k) { rv[k] = (S.rv[k] || []).map(function (x) { return dateOf(x.t); }); });
+    return 'ABP2-' + b64e(JSON.stringify({ v: 2, t: today(), d: dd, rv: rv, rec: S.rec }));
+  }
+  function merge(raw) {
+    var txt = (raw || '').trim(), add = 0;
+    if (txt.indexOf('ABP2-') === 0) {
+      var o = JSON.parse(b64d(txt.slice(5)));
+      Object.keys(o.d || {}).forEach(function (k) { if (!S.d[k] && !S.del[k]) { S.d[k] = { t: dISO(o.d[k]), o: '同步码' }; add++; } });
+      Object.keys(o.rv || {}).forEach(function (k) {
+        S.rv[k] = S.rv[k] || [];
+        (o.rv[k] || []).forEach(function (x) {
+          var t = dISO(x), has = false;
+          for (var i = 0; i < S.rv[k].length; i++) { if (S.rv[k][i].t === t) { has = true; break; } }
+          if (!has) S.rv[k].push({ t: t, o: '同步码' });
+        });
+        S.rv[k].sort(function (a, b) { return a.t < b.t ? -1 : 1; });
+      });
+      Object.keys(o.rec || {}).forEach(function (k) { var r = recOf(k); if (!r.got && o.rec[k].got) r.got = o.rec[k].got; if (!r.stuck && o.rec[k].stuck) r.stuck = o.rec[k].stuck; });
+    } else if (txt.indexOf('ABP1-') === 0) {
+      var p = JSON.parse(b64d(txt.slice(5))), m = {};
+      (p.o || []).forEach(function (n) { m[String(n).replace(/^0+/, '')] = 1; });
+      (w.LESSON_META || []).forEach(function (L) { if (m[String(L.o).replace(/^0+/, '')] && !S.d[L.id]) { S.d[L.id] = { t: dISO(p.t || today()), o: '同步码' }; add++; } });
+    } else { throw new Error('同步码格式不对（应以 ABP2- 开头）'); }
+    save(); markDirty(); render(); scheduleSync();
+    return add;
+  }
+  function overwrite(raw) {
+    var txt = (raw || '').trim();
+    if (txt.indexOf('ABP2-') !== 0) throw new Error('覆盖导入需要 ABP2 同步码');
+    var o = JSON.parse(b64d(txt.slice(5))), n = blank();
+    Object.keys(o.d || {}).forEach(function (k) { n.d[k] = { t: dISO(o.d[k]), o: '同步码' }; });
+    Object.keys(o.rv || {}).forEach(function (k) { n.rv[k] = (o.rv[k] || []).map(function (x) { return { t: dISO(x), o: '同步码' }; }); });
+    Object.keys(o.rec || {}).forEach(function (k) { var r = o.rec[k] || {}; n.rec[k] = { got: r.got || '', stuck: r.stuck || '', t: '' }; });
+    n.del = S.del; S = n; save(); markDirty(); render(); scheduleSync();
+  }
+
+  /* ---------- 事件 ---------- */
   function onQuiz(e) {
     var b = e.target.closest ? e.target.closest('.opt') : null; if (!b) return;
     var box = b.closest('.quiz'), a = +box.dataset.a, i = +b.dataset.i, fb = box.querySelector('.fb');
@@ -1607,9 +1867,8 @@ print(llm(prompt + "\n问题：" + query))</code></pre><p class="win">跑出来�
     var t = e.target;
     if (t.dataset.goto) { var art = d.getElementById('l-' + t.dataset.goto); if (art) { show('catalog'); art.hidden = false; art.scrollIntoView({ block: 'start' }); } }
     if (t.dataset.rvdone) { finishReview(t.dataset.rvdone); return; }
-    var cb = t.classList.contains('donebtn') ? t : null;
-    if (cb) { var kp = cb.dataset.kp, on = !S.d[kp]; markDone(kp, on); cb.textContent = on ? '↺ 撤销完成' : '✓ 学完这一节'; }
-    if (t.id === 'expBtn') { var c = code(); d.getElementById('expCode').value = c; }
+    if (t.classList.contains('donebtn')) { var kp = t.dataset.kp, on = !S.d[kp]; markDone(kp, on); t.textContent = on ? '↺ 撤销完成' : '✓ 学完这一节'; }
+    if (t.id === 'expBtn') { d.getElementById('expCode').value = code(); }
     if (t.id === 'impMerge' || t.id === 'impOver') {
       try {
         var v = d.getElementById('impCode').value;
@@ -1617,6 +1876,24 @@ print(llm(prompt + "\n问题：" + query))</code></pre><p class="win">跑出来�
         else { overwrite(v); d.getElementById('impMsg').textContent = '已按同步码整体覆盖。'; }
         render();
       } catch (err) { d.getElementById('impMsg').textContent = '导入失败：' + err.message; }
+    }
+    if (t.id === 'saveTok') {
+      var tk = d.getElementById('tokInput'), val = (tk.value || '').trim();
+      if (!val) { setMsg('先粘贴 token'); return; }
+      C.token = val; saveCfg(); tk.value = ''; tk.placeholder = '已保存 token（重新粘贴可替换）';
+      setMsg('token 只存在这台设备的浏览器里。' + (C.gistId ? '正在同步…' : '下一步：填 Gist 地址或点「新建私有 Gist」。'));
+      paintSync(); if (C.gistId) syncNow();
+    }
+    if (t.id === 'createGist') createGist();
+    if (t.id === 'useGist') {
+      var gi = d.getElementById('gistInput'), id = gistIdFrom(gi.value);
+      if (!id) { setMsg('没看懂这个 Gist 地址，直接粘 https://gist.github.com/… 或那串 id'); return; }
+      C.gistId = id; C.lastErr = ''; saveCfg(); gi.dataset.touched = '1'; setMsg('已绑定 Gist ' + id.slice(0, 8) + '…，正在同步…'); paintSync(); syncNow();
+    }
+    if (t.id === 'syncNow') { setMsg(''); syncNow(); }
+    if (t.id === 'forgetSync') {
+      C.token = ''; C.gistId = ''; C.lastErr = ''; C.lastSync = ''; C.dirty = false; C.state = ''; C.lastMerge = null;
+      saveCfg(); setMsg('已清除本机的 token 和 Gist 绑定（本机进度还在，也还能用同步码搬家）。'); paintSync();
     }
     if (t.dataset.tab) { show(t.dataset.tab); }
   }
@@ -1626,18 +1903,33 @@ print(llm(prompt + "\n问题：" + query))</code></pre><p class="win">跑出来�
     if (id !== 'catalog') Array.prototype.forEach.call(d.querySelectorAll('.lesson'), function (a) { a.hidden = true; });
   }
   function onEdit(e) {
-    var t = e.target; if (t.classList.contains('rec-got') || t.classList.contains('rec-stuck')) {
-      t.dataset.touched = '1'; var art = t.closest('.lesson'); if (!art) return;
-      var kp = art.dataset.kp, r = recOf(kp);
-      if (t.classList.contains('rec-got')) r.got = t.value; else r.stuck = t.value;
-      save();
+    var t = e.target;
+    if (t.classList.contains('rec-got') || t.classList.contains('rec-stuck')) {
+      t.dataset.touched = '1';
+      var art = t.closest('.lesson'); if (!art) return;
+      touchRec(art.dataset.kp, t.classList.contains('rec-got') ? 'got' : 'stuck', t.value);
     }
+    if (t.id === 'devInput') { C.devName = t.value || guessName(); saveCfg(); }
+    if (t.id === 'gistInput') t.dataset.touched = '1';
   }
   d.addEventListener('click', onQuiz, false);
   d.addEventListener('click', onClick, false);
   d.addEventListener('input', onEdit, false);
-  if (d.readyState !== 'loading') render(); else d.addEventListener('DOMContentLoaded', render);
-  w.ABP = { state: S, save: save, render: render, markDone: markDone, finishReview: finishReview, code: code, merge: merge, overwrite: overwrite, nextDue: nextDue, isDue: isDue, show: show };
+  d.addEventListener('change', function (e) { if (e.target.id === 'devInput') { C.devName = e.target.value || guessName(); saveCfg(); paintSync(); } }, false);
+  if (d.addEventListener) d.addEventListener('visibilitychange', function () { if (!d.hidden && C.dirty) syncNow(); }, false);
+  w.addEventListener('online', function () { if (C.dirty) syncNow(); }, false);
+  function boot() {
+    render();
+    if (configured()) setTimeout(function () { if (C.dirty || !C.lastSync) syncNow(); }, 1200);
+    setInterval(function () { if (C.dirty && configured()) syncNow(); }, 90000);   /* 断网时留下来，联网自动补 */
+  }
+  if (d.readyState !== 'loading') boot(); else d.addEventListener('DOMContentLoaded', boot);
+  w.ABP = {
+    state: S, cfg: C, save: save, saveCfg: saveCfg, render: render, paintSync: paintSync,
+    markDone: markDone, finishReview: finishReview, code: code, merge: merge, overwrite: overwrite,
+    mergeRemote: mergeRemote, payload: payload, syncNow: syncNow, createGist: createGist,
+    gistIdFrom: gistIdFrom, nextDue: nextDue, isDue: isDue, show: show, dateOf: dateOf
+  };
 })(window, document);
 </script>
 <script>document.addEventListener('click',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('done')&&!t.dataset.goto){window.ABP.markDone(t.dataset.kp,t.checked);}},false);</script>
