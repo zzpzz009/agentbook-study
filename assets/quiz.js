@@ -189,9 +189,23 @@
       return r.text();
     }
   }
-  function cloudRead() { return cloud(docUrl(), { method: 'GET', headers: { 'Accept': 'application/json' }, cache: 'no-store' }); }
+  function cloudRead() { return cloud(docUrl(), { method: 'GET', cache: 'no-store' }); }
   function cloudWrite(obj) { return cloud(docUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(obj) }); }
-  function parseDoc(txt) { if (!txt || !String(txt).trim()) return null; try { return JSON.parse(txt); } catch (e) { return null; } }
+  function parseDoc(txt) {
+    if (!txt || !String(txt).trim()) return null;
+    var o = null;
+    try { o = JSON.parse(txt); } catch (e) { o = null; }
+    if (typeof o === 'string') { try { o = JSON.parse(o); } catch (e) { o = null; } }   /* 该服务有时会把内容再编码一层 */
+    if (o && typeof o === 'object') return o;
+    return null;
+  }
+  function readRemote() {
+    return cloudRead().then(function (txt) {
+      var rem = parseDoc(txt);
+      if (!rem && txt && String(txt).trim()) throw new Error('远端内容读不懂（可能存储服务改了返回格式）');
+      return rem;
+    });
+  }
 
   var busy = false, noteTimer = null, retryTimer = null;
   function pushSoon(now) {                                   /* 勾选/写完笔记：马上推，连点则合并成一次 */
@@ -208,8 +222,7 @@
     var rounds = 0, tot = { add: 0, upd: 0 }, mine = '';
     function round() {
       rounds++;
-      return cloudRead().then(function (txt) {
-        var rem = parseDoc(txt);
+      return readRemote().then(function (rem) {
         var res = rem ? mergeRemote(rem) : { add: 0, upd: 0, conf: [] };
         tot.add += res.add; tot.upd += res.upd;
         var pl = payload(); mine = pl.updated;
@@ -303,11 +316,10 @@
     out.push('同步 ID：' + C.docId + (C.docId === DOCID ? '（内置，两台设备都不用填）' : '（自定义，另一台设备要填同一串）'));
     out.push('远端地址：' + docUrl());
     if (!w.fetch) { bad('这个浏览器不支持 fetch，无法自动同步（本机记录仍可用）。'); paintDiag(out); return Promise.resolve(out); }
-    return cloudRead().then(function (txt) {
-      var rem = parseDoc(txt);
+    return readRemote().then(function (rem) {
       out.push('✅ 能读到远端：里面已完成 ' + Object.keys((rem && rem.d) || {}).length + ' 节' + (rem ? '' : '（还是空的，第一次同步会把本机进度写上去）') + '，本机 ' + doneCount() + ' 节。');
       return cloud(probeUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: nowISO(), from: C.devName }) })
-        .then(function () { return cloud(probeUrl(), { method: 'GET', headers: { 'Accept': 'application/json' }, cache: 'no-store' }); })
+        .then(function () { return cloud(probeUrl(), { method: 'GET', cache: 'no-store' }); })
         .then(function (t2) {
           var p = parseDoc(t2);
           if (p && p.from) ok('能写入能读回（用的是另建的自检 ID，不动你的进度）'); else bad('写进去了但读回来不对。');
@@ -576,6 +588,6 @@
     mergeRemote: mergeRemote, payload: payload, syncNow: syncNow, selfCheck: selfCheck, docUrl: docUrl,
     docIdFrom: docIdFrom, setDocId: setDocId, migrateGist: migrateGist, oldCfg: oldCfg, DOCID: DOCID, STORE: STORE,
     nextDue: nextDue, isDue: isDue, show: show, reveal: reveal, dateOf: dateOf, cloudRead: cloudRead,
-    adviceFor: adviceFor, setMsg: setMsg, pushSoon: pushSoon, doneCount: doneCount, randHex: randHex
+    adviceFor: adviceFor, setMsg: setMsg, pushSoon: pushSoon, doneCount: doneCount, randHex: randHex, readRemote: readRemote
   };
 })(window, document);
