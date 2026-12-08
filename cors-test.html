@@ -1,84 +1,66 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>sync candidate probe</title></head><body>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>sync probe v4</title></head><body>
 <pre id="out">start</pre>
 <script>
-var PAY = "{\"v\": 3, \"app\": \"agentbook\", \"dev\": {\"id\": \"dev-probe01\", \"name\": \"probe\"}, \"updated\": \"2026-12-09T01:00:00.000Z\", \"d\": {\"KP01\": {\"t\": \"2026-12-09T01:01:00.000Z\", \"o\": \"Windows\"}, \"KP02\": {\"t\": \"2026-12-09T01:02:00.000Z\", \"o\": \"Windows\"}, \"KP03\": {\"t\": \"2026-12-09T01:03:00.000Z\", \"o\": \"Windows\"}, \"KP04\": {\"t\": \"2026-12-09T01:04:00.000Z\", \"o\": \"Windows\"}, \"KP05\": {\"t\": \"2026-12-09T01:05:00.000Z\", \"o\": \"Windows\"}, \"KP06\": {\"t\": \"2026-12-09T01:06:00.000Z\", \"o\": \"Windows\"}, \"KP07\": {\"t\": \"2026-12-09T01:07:00.000Z\", \"o\": \"Windows\"}, \"KP08\": {\"t\": \"2026-12-09T01:08:00.000Z\", \"o\": \"Windows\"}, \"KP09\": {\"t\": \"2026-12-09T01:09:00.000Z\", \"o\": \"Windows\"}, \"KP10\": {\"t\": \"2026-12-09T01:10:00.000Z\", \"o\": \"Windows\"}, \"KP11\": {\"t\": \"2026-12-09T01:11:00.000Z\", \"o\": \"Windows\"}, \"KP12\": {\"t\": \"2026-12-09T01:12:00.000Z\", \"o\": \"Windows\"}, \"KP13\": {\"t\": \"2026-12-09T01:13:00.000Z\", \"o\": \"Windows\"}, \"KP14\": {\"t\": \"2026-12-09T01:14:00.000Z\", \"o\": \"Windows\"}, \"KP15\": {\"t\": \"2026-12-09T01:15:00.000Z\", \"o\": \"Windows\"}, \"KP16\": {\"t\": \"2026-12-09T01:16:00.000Z\", \"o\": \"Windows\"}, \"KP17\": {\"t\": \"2026-12-09T01:17:00.000Z\", \"o\": \"Windows\"}, \"KP18\": {\"t\": \"2026-12-09T01:18:00.000Z\", \"o\": \"Windows\"}, \"KP19\": {\"t\": \"2026-12-09T01:19:00.000Z\", \"o\": \"Windows\"}, \"KP20\": {\"t\": \"2026-12-09T01:20:00.000Z\", \"o\": \"Windows\"}, \"KP21\": {\"t\": \"2026-12-09T01:21:00.000Z\", \"o\": \"Windows\"}, \"KP22\": {\"t\": \"2026-12-09T01:22:00.000Z\", \"o\": \"Windows\"}, \"KP23\": {\"t\": \"2026-12-09T01:23:00.000Z\", \"o\": \"Windows\"}, \"KP24\": {\"t\": \"2026-12-09T01:24:00.000Z\", \"o\": \"Windows\"}, \"KP25\": {\"t\": \"2026-12-09T01:25:00.000Z\", \"o\": \"Windows\"}, \"KP26\": {\"t\": \"2026-12-09T01:26:00.000Z\", \"o\": \"Windows\"}, \"KP27\": {\"t\": \"2026-12-09T01:27:00.000Z\", \"o\": \"Windows\"}, \"KP28\": {\"t\": \"2026-12-09T01:28:00.000Z\", \"o\": \"Windows\"}, \"KP29\": {\"t\": \"2026-12-09T01:29:00.000Z\", \"o\": \"Windows\"}, \"KP30\": {\"t\": \"2026-12-09T01:30:00.000Z\", \"o\": \"Windows\"}, \"KP31\": {\"t\": \"2026-12-09T01:31:00.000Z\", \"o\": \"Windows\"}, \"KP32\": {\"t\": \"2026-12-09T01:32:00.000Z\", \"o\": \"Windows\"}, \"KP33\": {\"t\": \"2026-12-09T01:33:00.000Z\", \"o\": \"Windows\"}, \"KP34\": {\"t\": \"2026-12-09T01:34:00.000Z\", \"o\": \"Windows\"}, \"KP35\": {\"t\": \"2026-12-09T01:35:00.000Z\", \"o\": \"Windows\"}, \"KP36\": {\"t\": \"2026-12-09T01:36:00.000Z\", \"o\": \"Windows\"}, \"KP37\": {\"t\": \"2026-12-09T01:37:00.000Z\", \"o\": \"Windows\"}, \"KP38\": {\"t\": \"2026-12-09T01:38:00.000Z\", \"o\": \"Windows\"}, \"KP39\": {\"t\": \"2026-12-09T01:39:00.000Z\", \"o\": \"Windows\"}, \"KP40\": {\"t\": \"2026-12-09T01:40:00.000Z\", \"o\": \"Windows\"}, \"KP41\": {\"t\": \"2026-12-09T01:41:00.000Z\", \"o\": \"Windows\"}, \"KP42\": {\"t\": \"2026-12-09T01:42:00.000Z\", \"o\": \"Windows\"}, \"KP43\": {\"t\": \"2026-12-09T01:43:00.000Z\", \"o\": \"Windows\"}, \"KP44\": {\"t\": \"2026-12-09T01:44:00.000Z\", \"o\": \"Windows\"}, \"KP45\": {\"t\": \"2026-12-09T01:45:00.000Z\", \"o\": \"Windows\"}, \"KP46\": {\"t\": \"2026-12-09T01:46:00.000Z\", \"o\": \"Windows\"}}, \"rv\": {}, \"rec\": {\"KP01\": {\"got\": \"\u5b66\u5230\u4e86 ReAct \u5faa\u73af\u600e\u4e48\u53cd\u590d\u5e72\u6d3b\", \"stuck\": \"\u5361\u5728\u5de5\u5177\u8c03\u7528\u5931\u8d25\u600e\u4e48\u91cd\u8bd5\", \"t\": \"2026-12-09T00:00:00.000Z\"}, \"KP02\": {\"got\": \"\u5b66\u5230\u4e86 ReAct \u5faa\u73af\u600e\u4e48\u53cd\u590d\u5e72\u6d3b\", \"stuck\": \"\u5361\u5728\u5de5\u5177\u8c03\u7528\u5931\u8d25\u600e\u4e48\u91cd\u8bd5\", \"t\": \"2026-12-09T00:00:00.000Z\"}, \"KP03\": {\"got\": \"\u5b66\u5230\u4e86 ReAct \u5faa\u73af\u600e\u4e48\u53cd\u590d\u5e72\u6d3b\", \"stuck\": \"\u5361\u5728\u5de5\u5177\u8c03\u7528\u5931\u8d25\u600e\u4e48\u91cd\u8bd5\", \"t\": \"2026-12-09T00:00:00.000Z\"}, \"KP04\": {\"got\": \"\u5b66\u5230\u4e86 ReAct \u5faa\u73af\u600e\u4e48\u53cd\u590d\u5e72\u6d3b\", \"stuck\": \"\u5361\u5728\u5de5\u5177\u8c03\u7528\u5931\u8d25\u600e\u4e48\u91cd\u8bd5\", \"t\": \"2026-12-09T00:00:00.000Z\"}, \"KP05\": {\"got\": \"\u5b66\u5230\u4e86 ReAct \u5faa\u73af\u600e\u4e48\u53cd\u590d\u5e72\u6d3b\", \"stuck\": \"\u5361\u5728\u5de5\u5177\u8c03\u7528\u5931\u8d25\u600e\u4e48\u91cd\u8bd5\", \"t\": \"2026-12-09T00:00:00.000Z\"}, \"KP06\": {\"got\": \"\u5b66\u5230\u4e86 ReAct \u5faa\u73af\u600e\u4e48\u53cd\u590d\u5e72\u6d3b\", \"stuck\": \"\u5361\u5728\u5de5\u5177\u8c03\u7528\u5931\u8d25\u600e\u4e48\u91cd\u8bd5\", \"t\": \"2026-12-09T00:00:00.000Z\"}, \"KP07\": {\"got\": \"\u5b66\u5230\u4e86 ReAct \u5faa\u73af\u600e\u4e48\u53cd\u590d\u5e72\u6d3b\", \"stuck\": \"\u5361\u5728\u5de5\u5177\u8c03\u7528\u5931\u8d25\u600e\u4e48\u91cd\u8bd5\", \"t\": \"2026-12-09T00:00:00.000Z\"}, \"KP08\": {\"got\": \"\u5b66\u5230\u4e86 ReAct \u5faa\u73af\u600e\u4e48\u53cd\u590d\u5e72\u6d3b\", \"stuck\": \"\u5361\u5728\u5de5\u5177\u8c03\u7528\u5931\u8d25\u600e\u4e48\u91cd\u8bd5\", \"t\": \"2026-12-09T00:00:00.000Z\"}, \"KP09\": {\"got\": \"\u5b66\u5230\u4e86 ReAct \u5faa\u73af\u600e\u4e48\u53cd\u590d\u5e72\u6d3b\", \"stuck\": \"\u5361\u5728\u5de5\u5177\u8c03\u7528\u5931\u8d25\u600e\u4e48\u91cd\u8bd5\", \"t\": \"2026-12-09T00:00:00.000Z\"}, \"KP10\": {\"got\": \"\u5b66\u5230\u4e86 ReAct \u5faa\u73af\u600e\u4e48\u53cd\u590d\u5e72\u6d3b\", \"stuck\": \"\u5361\u5728\u5de5\u5177\u8c03\u7528\u5931\u8d25\u600e\u4e48\u91cd\u8bd5\", \"t\": \"2026-12-09T00:00:00.000Z\"}, \"KP11\": {\"got\": \"\u5b66\u5230\u4e86 ReAct \u5faa\u73af\u600e\u4e48\u53cd\u590d\u5e72\u6d3b\", \"stuck\": \"\u5361\u5728\u5de5\u5177\u8c03\u7528\u5931\u8d25\u600e\u4e48\u91cd\u8bd5\", \"t\": \"2026-12-09T00:00:00.000Z\"}}}";
-var out = document.getElementById('out'), lines = [];
-function say(s){ lines.push(s); out.textContent = lines.join('\n'); }
-async function rq(u,opt,ms){
-  var c = new AbortController(); var t = setTimeout(function(){c.abort();}, ms||6000);
-  try{
-    var r = await fetch(u, Object.assign({}, opt||{}, {signal:c.signal}));
-    clearTimeout(t);
-    var txt = (await r.text()).slice(0,160).replace(/\s+/g,' ');
-    return {ok:r.ok, status:r.status, loc:(r.headers.get('location')||''), key:(r.headers.get('x-key')||''), txt:txt};
-  } catch(e){ clearTimeout(t); return {err:(e&&e.name)+' '+((e&&e.message)||'').slice(0,60)}; }
+var PAY = "{\"v\": 3, \"app\": \"agentbook\", \"dev\": {\"id\": \"dev-probe01\", \"name\": \"probe\"}, \"updated\": \"2026-12-09T01:00:00.000Z\", \"d\": {\"KP01\": {\"t\": \"2026-12-09T01:01:00.000Z\", \"o\": \"Windows\"}, \"KP02\": {\"t\": \"2026-12-09T01:02:00.000Z\", \"o\": \"Windows\"}, \"KP03\": {\"t\": \"2026-12-09T01:03:00.000Z\", \"o\": \"Windows\"}, \"KP04\": {\"t\": \"2026-12-09T01:04:00.000Z\", \"o\": \"Windows\"}, \"KP05\": {\"t\": \"2026-12-09T01:05:00.000Z\", \"o\": \"Windows\"}, \"KP06\": {\"t\": \"2026-12-09T01:06:00.000Z\", \"o\": \"Windows\"}, \"KP07\": {\"t\": \"2026-12-09T01:07:00.000Z\", \"o\": \"Windows\"}, \"KP08\": {\"t\": \"2026-12-09T01:08:00.000Z\", \"o\": \"Windows\"}, \"KP09\": {\"t\": \"2026-12-09T01:09:00.000Z\", \"o\": \"Windows\"}, \"KP10\": {\"t\": \"2026-12-09T01:10:00.000Z\", \"o\": \"Windows\"}, \"KP11\": {\"t\": \"2026-12-09T01:11:00.000Z\", \"o\": \"Windows\"}, \"KP12\": {\"t\": \"2026-12-09T01:12:00.000Z\", \"o\": \"Windows\"}, \"KP13\": {\"t\": \"2026-12-09T01:13:00.000Z\", \"o\": \"Windows\"}, \"KP14\": {\"t\": \"2026-12-09T01:14:00.000Z\", \"o\": \"Windows\"}, \"KP15\": {\"t\": \"2026-12-09T01:15:00.000Z\", \"o\": \"Windows\"}, \"KP16\": {\"t\": \"2026-12-09T01:16:00.000Z\", \"o\": \"Windows\"}, \"KP17\": {\"t\": \"2026-12-09T01:17:00.000Z\", \"o\": \"Windows\"}, \"KP18\": {\"t\": \"2026-12-09T01:18:00.000Z\", \"o\": \"Windows\"}, \"KP19\": {\"t\": \"2026-12-09T01:19:00.000Z\", \"o\": \"Windows\"}, \"KP20\": {\"t\": \"2026-12-09T01:20:00.000Z\", \"o\": \"Windows\"}, \"KP21\": {\"t\": \"2026-12-09T01:21:00.000Z\", \"o\": \"Windows\"}, \"KP22\": {\"t\": \"2026-12-09T01:22:00.000Z\", \"o\": \"Windows\"}, \"KP23\": {\"t\": \"2026-12-09T01:23:00.000Z\", \"o\": \"Windows\"}, \"KP24\": {\"t\": \"2026-12-09T01:24:00.000Z\", \"o\": \"Windows\"}, \"KP25\": {\"t\": \"2026-12-09T01:25:00.000Z\", \"o\": \"Windows\"}, \"KP26\": {\"t\": \"2026-12-09T01:26:00.000Z\", \"o\": \"Windows\"}, \"KP27\": {\"t\": \"2026-12-09T01:27:00.000Z\", \"o\": \"Windows\"}, \"KP28\": {\"t\": \"2026-12-09T01:28:00.000Z\", \"o\": \"Windows\"}, \"KP29\": {\"t\": \"2026-12-09T01:29:00.000Z\", \"o\": \"Windows\"}, \"KP30\": {\"t\": \"2026-12-09T01:30:00.000Z\", \"o\": \"Windows\"}, \"KP31\": {\"t\": \"2026-12-09T01:31:00.000Z\", \"o\": \"Windows\"}, \"KP32\": {\"t\": \"2026-12-09T01:32:00.000Z\", \"o\": \"Windows\"}, \"KP33\": {\"t\": \"2026-12-09T01:33:00.000Z\", \"o\": \"Windows\"}, \"KP34\": {\"t\": \"2026-12-09T01:34:00.000Z\", \"o\": \"Windows\"}, \"KP35\": {\"t\": \"2026-12-09T01:35:00.000Z\", \"o\": \"Windows\"}, \"KP36\": {\"t\": \"2026-12-09T01:36:00.000Z\", \"o\": \"Windows\"}, \"KP37\": {\"t\": \"2026-12-09T01:37:00.000Z\", \"o\": \"Windows\"}, \"KP38\": {\"t\": \"2026-12-09T01:38:00.000Z\", \"o\": \"Windows\"}, \"KP39\": {\"t\": \"2026-12-09T01:39:00.000Z\", \"o\": \"Windows\"}, \"KP40\": {\"t\": \"2026-12-09T01:40:00.000Z\", \"o\": \"Windows\"}, \"KP41\": {\"t\": \"2026-12-09T01:41:00.000Z\", \"o\": \"Windows\"}, \"KP42\": {\"t\": \"2026-12-09T01:42:00.000Z\", \"o\": \"Windows\"}, \"KP43\": {\"t\": \"2026-12-09T01:43:00.000Z\", \"o\": \"Windows\"}, \"KP44\": {\"t\": \"2026-12-09T01:44:00.000Z\", \"o\": \"Windows\"}, \"KP45\": {\"t\": \"2026-12-09T01:45:00.000Z\", \"o\": \"Windows\"}, \"KP46\": {\"t\": \"2026-12-09T01:46:00.000Z\", \"o\": \"Windows\"}}, \"rv\": {}, \"rec\": {\"KP01\": {\"got\": \"\u5b66\u5230\u4e86 ReAct \u5faa\u73af\u600e\u4e48\u53cd\u590d\u5e72\u6d3b\", \"stuck\": \"\u5361\u5728\u5de5\u5177\u8c03\u7528\u5931\u8d25\u600e\u4e48\u91cd\u8bd5\", \"t\": \"2026-12-09T00:00:00.000Z\"}, \"KP02\": {\"got\": \"\u5b66\u5230\u4e86 ReAct \u5faa\u73af\u600e\u4e48\u53cd\u590d\u5e72\u6d3b\", \"stuck\": \"\u5361\u5728\u5de5\u5177\u8c03\u7528\u5931\u8d25\u600e\u4e48\u91cd\u8bd5\", \"t\": \"2026-12-09T00:00:00.000Z\"}, \"KP03\": {\"got\": \"\u5b66\u5230\u4e86 ReAct \u5faa\u73af\u600e\u4e48\u53cd\u590d\u5e72\u6d3b\", \"stuck\": \"\u5361\u5728\u5de5\u5177\u8c03\u7528\u5931\u8d25\u600e\u4e48\u91cd\u8bd5\", \"t\": \"2026-12-09T00:00:00.000Z\"}, \"KP04\": {\"got\": \"\u5b66\u5230\u4e86 ReAct \u5faa\u73af\u600e\u4e48\u53cd\u590d\u5e72\u6d3b\", \"stuck\": \"\u5361\u5728\u5de5\u5177\u8c03\u7528\u5931\u8d25\u600e\u4e48\u91cd\u8bd5\", \"t\": \"2026-12-09T00:00:00.000Z\"}, \"KP05\": {\"got\": \"\u5b66\u5230\u4e86 ReAct \u5faa\u73af\u600e\u4e48\u53cd\u590d\u5e72\u6d3b\", \"stuck\": \"\u5361\u5728\u5de5\u5177\u8c03\u7528\u5931\u8d25\u600e\u4e48\u91cd\u8bd5\", \"t\": \"2026-12-09T00:00:00.000Z\"}, \"KP06\": {\"got\": \"\u5b66\u5230\u4e86 ReAct \u5faa\u73af\u600e\u4e48\u53cd\u590d\u5e72\u6d3b\", \"stuck\": \"\u5361\u5728\u5de5\u5177\u8c03\u7528\u5931\u8d25\u600e\u4e48\u91cd\u8bd5\", \"t\": \"2026-12-09T00:00:00.000Z\"}, \"KP07\": {\"got\": \"\u5b66\u5230\u4e86 ReAct \u5faa\u73af\u600e\u4e48\u53cd\u590d\u5e72\u6d3b\", \"stuck\": \"\u5361\u5728\u5de5\u5177\u8c03\u7528\u5931\u8d25\u600e\u4e48\u91cd\u8bd5\", \"t\": \"2026-12-09T00:00:00.000Z\"}}}", TF='agentbook-probe-f-mls4orfgpw', TH='agentbook-probe-h-fg11z74z13';
+var TOPIC = (location.protocol==='file:') ? TF : TH;
+var lines=[], out=document.getElementById('out');
+function say(s){ lines.push(s); out.textContent=lines.join('\n'); }
+function push(s){ try{ fetch('https://ntfy.sh/'+TOPIC,{method:'POST',headers:{'Content-Type':'text/plain'},body:s.slice(0,3800)}); }catch(e){} }
+function rq(u,opt,ms){
+  ms=ms||5000;
+  var ctl=(typeof AbortController!=='undefined')?new AbortController():null;
+  var o=Object.assign({},opt||{}); if(ctl)o.signal=ctl.signal;
+  return new Promise(function(res){
+    var done=false,t=setTimeout(function(){ if(!done){done=true;try{ctl&&ctl.abort();}catch(e){}res({err:'TIMEOUT'});} },ms);
+    try{ fetch(u,o).then(function(r){
+        if(done)return; var h={status:r.status,ok:r.ok,loc:r.headers.get('location')||''};
+        return r.text().then(function(tx){ if(done)return; done=true; clearTimeout(t); h.txt=tx.slice(0,100).replace(/\s+/g,' '); res(h); });
+      }).catch(function(e){ if(done)return; done=true; clearTimeout(t); res({err:(e&&e.name)+' '+((e&&e.message)||'').slice(0,40)}); });
+    }catch(e){ if(!done){done=true;clearTimeout(t);res({err:'EX '+String(e&&e.message).slice(0,40)});} }
+  });
 }
-function sum(r){ if(r.err) return 'ERR '+r.err; return r.status+(r.ok?'':'!')+(r.loc?(' loc='+r.loc):'')+(r.key?(' key='+r.key):'')+(' body='+r.txt); }
-var J = {'Content-Type':'application/json','Accept':'application/json'};
+function sum(r){ if(r.err)return 'ERR '+r.err; return 'HTTP '+r.status+(r.ok?'':'!')+(r.loc?(' Location='+r.loc):'')+(' body='+r.txt); }
+var J={'Content-Type':'application/json','Accept':'application/json'};
 async function jsonblob(){
-  var c = await rq('https://jsonblob.com/api/jsonBlob',{method:'POST',headers:J,body:PAY});
-  if(!c.ok) return 'create '+sum(c);
-  var u = c.loc; var g = await rq(u,{headers:J}); var p = await rq(u,{method:'PUT',headers:J,body:PAY.replace('probe01','probe02')}); var g2 = await rq(u,{headers:J});
-  return ['create '+sum(c),'read '+sum(g),'update '+sum(p),'read2 '+sum(g2)].join(' || ');
+  var c=await rq('https://jsonblob.com/api/jsonBlob',{method:'POST',headers:J,body:PAY});
+  if(!c.ok||!c.loc) return 'create '+sum(c);
+  var u=c.loc,g=await rq(u,{}),p=await rq(u,{method:'PUT',headers:J,body:PAY}),g2=await rq(u,{});
+  return 'create '+sum(c)+' || read '+sum(g)+' || update '+sum(p)+' || read2 '+sum(g2);
 }
 async function pastes(){
-  var h={'Content-Type':'text/plain'};
-  var c = await rq('https://api.pastes.dev/post',{method:'POST',headers:h,body:PAY});
-  if(!c.ok) return 'create '+sum(c);
-  var u = c.loc; var g = await rq(u,{}); var p = await rq(u,{method:'PUT',headers:h,body:PAY.replace('probe01','probe02')}); var g2 = await rq(u,{});
-  return ['create '+sum(c),'read '+sum(g),'update '+sum(p),'read2 '+sum(g2)].join(' || ');
-}
-async function exclass(){
-  var c = await rq('https://api.extendsclass.com/json-storage/bin',{method:'POST',headers:J,body:PAY});
-  if(!c.ok) return 'create '+sum(c);
-  var m = c.txt.match(/[\w-]{6,}/); var id = (c.txt.match(/"id"\s*:\s*"([^"]+)"/)||[])[1] || m;
-  if(!id) return 'create '+sum(c)+' (no id)';
-  var u = 'https://api.extendsclass.com/json-storage/bin/'+id;
-  var g = await rq(u,{headers:J}); var p = await rq(u,{method:'PUT',headers:J,body:PAY.replace('probe01','probe02')}); var g2 = await rq(u,{headers:J});
-  return ['create '+sum(c),'read '+sum(g),'update '+sum(p),'read2 '+sum(g2)].join(' || ');
-}
-async function jsonstorage(){
-  var c = await rq('https://api.jsonstorage.net/v1/json',{method:'POST',headers:J,body:PAY});
-  if(!c.ok) return 'create '+sum(c);
-  var u = (c.txt.match(/"uri"\s*:\s*"(https?:[^"]+)"/)||[])[1];
-  if(!u) return 'create '+sum(c)+' (no uri)';
-  var g = await rq(u,{headers:J}); var p = await rq(u,{method:'PUT',headers:J,body:PAY.replace('probe01','probe02')}); var g2 = await rq(u,{headers:J});
-  return ['create '+sum(c),'read '+sum(g),'update '+sum(p),'read2 '+sum(g2)].join(' || ');
+  var c=await rq('https://api.pastes.dev/post',{method:'POST',headers:{'Content-Type':'text/plain'},body:PAY});
+  if(!c.ok||!c.loc) return 'create '+sum(c);
+  var u=c.loc,g=await rq(u,{}),p=await rq(u,{method:'PUT',headers:{'Content-Type':'text/plain'},body:PAY}),g2=await rq(u,{});
+  return 'create '+sum(c)+' || read '+sum(g)+' || update '+sum(p)+' || read2 '+sum(g2);
 }
 async function dweet(){
-  var t='agentbook-probe-'+Math.random().toString(36).slice(2,9);
-  var c = await rq('https://dweet.io/dweet/for/'+t,{method:'POST',headers:J,body:PAY});
-  var g = await rq('https://dweet.io/get/latest/dweet/for/'+t+'?pretty=false',{headers:J});
-  var p = await rq('https://dweet.io/dweet/for/'+t,{method:'POST',headers:J,body:PAY.replace('probe01','probe02')});
-  var g2 = await rq('https://dweet.io/get/latest/dweet/for/'+t+'?pretty=false',{headers:J});
-  return ['create '+sum(c),'read '+sum(g),'update '+sum(p),'read2 '+sum(g2)].join(' || ');
+  var t='agentbook-p-'+Math.random().toString(36).slice(2,9);
+  var c=await rq('https://dweet.io/dweet/for/'+t,{method:'POST',headers:J,body:PAY});
+  var g=await rq('https://dweet.io/get/latest/dweet/for/'+t+'?pretty=false',{headers:J});
+  var p=await rq('https://dweet.io/dweet/for/'+t,{method:'POST',headers:J,body:PAY});
+  var g2=await rq('https://dweet.io/get/latest/dweet/for/'+t+'?pretty=false',{headers:J});
+  return 'create '+sum(c)+' || read '+sum(g)+' || update '+sum(p)+' || read2 '+sum(g2);
 }
 async function textdb(){
-  var k='agentbook-probe-'+Math.random().toString(36).slice(2,9);
-  var p = await rq('https://textdb.online/'+k+'/'+encodeURIComponent(PAY),{method:'PUT',headers:J});
-  var g = await rq('https://textdb.online/'+k,{headers:J});
-  return ['write '+sum(p),'read '+sum(g)].join(' || ');
+  var k='agentbook-p-'+Math.random().toString(36).slice(2,9);
+  var p=await rq('https://textdb.online/'+k+'/'+encodeURIComponent(PAY),{method:'PUT',headers:J});
+  var g=await rq('https://textdb.online/'+k,{headers:J});
+  return 'write '+sum(p)+' || read '+sum(g);
 }
-async function pasters(){
-  var c = await rq('https://paste.rs/',{method:'POST',headers:{'Content-Type':'text/plain'},body:PAY});
-  if(!c.ok||!c.txt) return 'create '+sum(c);
-  var u = c.txt.trim(); var g = await rq(u,{}); var p = await rq(u,{method:'PUT',headers:{'Content-Type':'text/plain'},body:PAY.replace('probe01','probe02')}); var g2 = await rq(u,{});
-  return ['create '+sum(c),'read '+sum(g),'update '+sum(p),'read2 '+sum(g2)].join(' || ');
+async function kvjson(){
+  var c=await rq('https://kvdb.io/',{method:'POST',headers:J,body:''});
+  return 'create bucket '+sum(c);
 }
-async function rentry(){
-  var code=Math.random().toString(36).slice(2,6);
-  var body='csrfmiddlewaretoken=&url=agentbook-probe-'+Math.random().toString(36).slice(2,7)+'&edit_code='+code+'&text='+encodeURIComponent(PAY);
-  var c = await rq('https://rentry.co/api/new',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body});
-  return 'create '+sum(c);
-}
-var T=[['jsonblob',jsonblob],['pastes.dev',pastes],['extendsclass',exclass],['jsonstorage.net',jsonstorage],['dweet.io',dweet],['textdb.online',textdb],['paste.rs',pasters],['rentry.co',rentry]];
+var T=[['jsonblob',jsonblob],['pastes.dev',pastes],['dweet.io',dweet],['textdb.online',textdb],['kvdb.io',kvjson]];
 (async function(){
-  say('origin='+location.origin+' payload_bytes='+PAY.length);
+  var head='origin='+location.origin+' payload_bytes='+PAY.length+' topic='+TOPIC;
+  say(head); push('HEAD '+head);
   await Promise.all(T.map(async function(x){
-    var res;
-    try{ res = await x[1](); }catch(e){ res = 'EX '+(e&&e.message); }
-    say(x[0]+' >>> '+res);
+    var r; try{ r=await x[1](); }catch(e){ r='EX '+(e&&e.message); }
+    say(x[0]+' >>> '+r); push(x[0]+' >>> '+r);
   }));
-  say('DONE');
+  say('DONE'); push('DONE '+location.origin);
+  try{ var a=document.createElement('a'); a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(lines.join('\n')); a.download='agentbook-probe-result.txt'; document.body.appendChild(a); a.click(); }catch(e){}
 })();
+setTimeout(function(){ say('WATCHDOG'); push('WATCHDOG@25s '+location.origin); }, 25000);
 </script></body></html>
