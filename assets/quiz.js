@@ -1,9 +1,12 @@
-/* 进度、自测、复习、多端自动同步（GitHub 私有 Gist）+ 首页/复习直通跳转 —— 断网也能记，联网自动补同步 */
+/* 进度、自测、复习、多端自动同步（公共 JSON 存储 textdb.dev，内置随机 ID，无需注册/登录/填 token）+ 首页/复习直通跳转
+   断网也能记，联网自动补同步；本机 localStorage 永远是主副本，远端只是两头对账的地方。 */
 (function (w, d) {
-  var VER = 'sync3 · 2026-12-07';
-  var K_STATE = 'agentbook.v3', K_V2 = 'agentbook.v2', K_CFG = 'agentbook.sync.v1';
+  var VER = 'cloud1 · 2026-12-09';
+  var K_STATE = 'agentbook.v3', K_V2 = 'agentbook.v2', K_CFG = 'agentbook.cloud.v1', K_OLDCFG = 'agentbook.sync.v1';
   var IV = [2, 7, 30, 60];
-  var API = 'https://api.github.com', GISTFILE = 'agentbook-progress.json';
+  var STORE = 'https://textdb.dev/api/data/';
+  var DOCID = 'abk46-caf074e4fdf6a304de4e26d9';          /* 内置同步 ID：两台设备打开页面就用同一个，谁都不用填 */
+  var LEGACY_API = 'https://api.github.com', LEGACY_FILE = 'agentbook-progress.json';
 
   /* ---------- 时间小工具 ---------- */
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
@@ -58,15 +61,18 @@
     if (!c) c = {};
     if (!c.devId) c.devId = 'dev-' + Math.random().toString(36).slice(2, 8);
     if (!c.devName) c.devName = guessName();
-    c.token = c.token || ''; c.gistId = c.gistId || ''; c.lastSync = c.lastSync || '';
+    c.docId = c.docId || DOCID; c.lastSync = c.lastSync || '';
     c.lastErr = ''; c.perr = ''; c.conflicts = c.conflicts || []; c.dirty = !!c.dirty;
     return c;
   }
   var C = loadCfg();
   function saveCfg() { try { w.localStorage.setItem(K_CFG, JSON.stringify(C)); } catch (e) { storeOk = false; } }
-  function hasToken() { return !!C.token; }
-  function hasGist() { return !!C.gistId; }
-  function configured() { return hasToken() && hasGist(); }
+  function configured() { return true; }                      /* 内置 ID：永远处于可同步状态 */
+  function oldCfg() {                                        /* 以前配过 Gist？用来做一次性搬家 */
+    try { var o = JSON.parse(w.localStorage.getItem(K_OLDCFG)); if (o && o.token && o.gistId) return o; } catch (e) { }
+    return null;
+  }
+  function setDocId(id) { C.docId = id; C.lastErr = ''; C.perr = ''; C.lastSync = ''; C.dirty = true; saveCfg(); }
   function markDirty() { C.dirty = true; saveCfg(); paintSync(); }
 
   /* ---------- 学习进度读写 ---------- */
@@ -144,135 +150,135 @@
     return res;
   }
 
-  /* ---------- GitHub Gist 读写 ---------- */
-  function req(method, path, body, viaQuery) {
+  /* ---------- 公共 JSON 存储读写（textdb.dev）：GET 读、POST 覆盖写，ID 就是钥匙 ---------- */
+  function docUrl() { return STORE + encodeURIComponent(C.docId); }
+  function probeUrl() { return STORE + encodeURIComponent(C.docId + '-selftest'); }
+  function randHex(n) { var s = ''; for (var i = 0; i < n; i++) s += '0123456789abcdef'.charAt(Math.floor(Math.random() * 16)); return s; }
+  function netErr(e) {
+    var m = (e && (e.name || e.message)) || '';
+    var err = new Error('连不上存储服务（' + (m || '网络错误') + '）');
+    err.net = true; return err;
+  }
+  function httpErr(tag, r, t) {
+    var why = r.status === 404 ? '远端还没有内容（第一次同步就是这样，会把本机进度写上去）'
+      : r.status === 413 ? '内容太大，服务拒收'
+        : r.status === 429 ? '请求太频繁，等一分钟会自己重试'
+          : r.status >= 500 ? '存储服务暂时故障（HTTP ' + r.status + '）'
+            : 'HTTP ' + r.status;
+    var e = new Error(tag + '：' + why + (t ? '｜' + String(t).replace(/\s+/g, ' ').slice(0, 90) : ''));
+    e.code = r.status; return e;
+  }
+  function cloud(url, opt) {
     if (!w.fetch) return Promise.reject(new Error('这个浏览器不支持自动同步，仍可只用本机进度'));
-    var url = API + path;
-    if (viaQuery && C.token) url += (path.indexOf('?') < 0 ? '?' : '&') + 'access_token=' + encodeURIComponent(C.token);
-    var h = { 'Accept': 'application/vnd.github+json' };
-    if (body) h['Content-Type'] = 'application/json';
-    if (!viaQuery && C.token) h['Authorization'] = 'token ' + C.token;
-    var opt = { method: method, headers: h };
-    if (body) opt.body = JSON.stringify(body);
-    return fetch(url, opt).then(function (r) {
-      if (r.ok) return r.json();
-      return r.text().then(function (t) {
-        var why = r.status === 401 ? 'token 无效或没勾 gist 读写权限'
-          : r.status === 404 ? '找不到这个 Gist（地址不对，或这个 token 看不了它）'
-            : r.status === 403 ? '权限不足或触发限流（等一分钟再试）'
-              : r.status === 422 ? 'Gist 内容被拒绝（422）' : ('HTTP ' + r.status);
-        var e = new Error(why + (t ? '：' + String(t).replace(/\s+/g, ' ').slice(0, 120) : ''));
-        e.code = r.status;
-        throw e;
-      });
-    });
-  }
-  var busy = false, syncTimer = null, noteTimer = null, retryTimer = null;
-  function pushSoon(now) {
-    if (!configured()) {
-      if (hasToken()) setMsg('本机已经记下这一笔，正在自动绑定私有 Gist（有就找到，没有就新建）…');
-      paintSync();
-      return;
+    opt = opt || {};
+    if (typeof AbortController !== 'undefined') {
+      var ctl = new AbortController(), tid = null, doneIt = false;
+      var timer = setTimeout(function () { try { ctl.abort(); } catch (e) { } }, 15000);
+      opt.signal = ctl.signal;
+      return fetch(url, opt).then(function (r) { clearTimeout(timer); return handle(r); },
+        function (e) { clearTimeout(timer); throw netErr(e); });
     }
-    if (noteTimer) { clearTimeout(noteTimer); noteTimer = null; }
-    if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
-    if (now) syncNow(true);
-    else noteTimer = setTimeout(function () { noteTimer = null; syncNow(true); }, 6000);
+    return fetch(url, opt).then(handle, function (e) { throw netErr(e); });
+    function handle(r) {
+      if (opt.method === 'POST') {
+        if (r.ok || r.status === 201) return r.text();
+        return r.text().then(function (t) { throw httpErr('写入失败', r, t); });
+      }
+      if (r.status === 404) return '';                     /* 这个 ID 还没写过：当成空文档 */
+      if (!r.ok) return r.text().then(function (t) { throw httpErr('读取失败', r, t); });
+      return r.text();
+    }
   }
+  function cloudRead() { return cloud(docUrl(), { method: 'GET', headers: { 'Accept': 'application/json' }, cache: 'no-store' }); }
+  function cloudWrite(obj) { return cloud(docUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(obj) }); }
+  function parseDoc(txt) { if (!txt || !String(txt).trim()) return null; try { return JSON.parse(txt); } catch (e) { return null; } }
+
+  var busy = false, noteTimer = null, retryTimer = null;
+  function pushSoon(now) {                                   /* 勾选/写完笔记：马上推，连点则合并成一次 */
+    C.dirty = true; saveCfg();
+    if (now) { if (noteTimer) { clearTimeout(noteTimer); noteTimer = null; } syncNow(true); return; }
+    if (noteTimer) return;
+    noteTimer = setTimeout(function () { noteTimer = null; syncNow(true); }, 6000);
+  }
+  /* 读远端 → 按知识点取较晚一次 → 写回 → 读回来确认没有被别的设备同时覆盖 */
   function syncNow(silent) {
-    if (!hasToken()) { C.perr = '还没保存 token：先粘 token 再点「保存到本机」。'; C.state = 'err'; paintSync(); return Promise.resolve('notoken'); }
-    if (!hasGist()) { C.perr = '正在自动绑定私有 Gist（有就找到，没有就新建）…'; C.state = 'err'; paintSync(); bindOrCreate(); return Promise.resolve('nogist'); }
-    if (!w.fetch) { C.lastErr = '这个浏览器不支持自动同步'; C.state = 'err'; paintSync(); return Promise.resolve('nofetch'); }
+    if (!w.fetch) { setMsg('这个浏览器不支持自动同步，本机记录照常用'); return Promise.resolve('nofetch'); }
     if (busy) return Promise.resolve('busy');
-    busy = true; C.state = 'syncing'; C.perr = ''; paintSync();
-    var viaQuery = false;
+    busy = true; C.state = 'syncing'; paintSync();
+    var rounds = 0, tot = { add: 0, upd: 0 }, mine = '';
     function round() {
-      return req('GET', '/gists/' + C.gistId, null, viaQuery).then(function (g) {
-        var rem = {};
-        try { var f = g && g.files && g.files[GISTFILE]; rem = JSON.parse((f && f.content) || '{}'); } catch (e) { rem = {}; }
-        var res = mergeRemote(rem);
-        save();
-        var files = {}; files[GISTFILE] = { content: JSON.stringify(payload(), null, 1) };
-        return req('PATCH', '/gists/' + C.gistId, { files: files }, viaQuery).then(function () { return res; });
+      rounds++;
+      return cloudRead().then(function (txt) {
+        var rem = parseDoc(txt);
+        var res = rem ? mergeRemote(rem) : { add: 0, upd: 0, conf: [] };
+        tot.add += res.add; tot.upd += res.upd;
+        var pl = payload(); mine = pl.updated;
+        return cloudWrite(pl).then(function () {
+          return cloudRead().then(function (back) {
+            var b = parseDoc(back);
+            if (b && b.updated === mine) return { confirmed: true };
+            if (b && rounds < 3) return round();           /* 这轮里别的设备也写了：合并后再写一遍 */
+            return { confirmed: false };
+          });
+        });
       });
     }
-    return round().catch(function (err) {
-      if (!err.code && !viaQuery) { viaQuery = true; return round(); }     /* 预检被拦时改用查询参数兜底 */
-      throw err;
-    }).then(function (res) {
-      C.lastSync = nowISO(); C.lastErr = ''; C.perr = ''; C.dirty = false; C.state = 'ok';
-      C.lastMerge = { add: res.add, upd: res.upd, kept: res.kept };
-      saveCfg(); busy = false; render();
-      if (!silent) setMsg('同步完成：本机 ' + doneCount() + ' 节已完成，本次从另一端新增 ' + res.add + ' 节。');
+    return round().then(function (r) {
+      busy = false; C.state = ''; C.lastErr = ''; C.perr = ''; C.lastSync = nowISO(); C.dirty = false;
+      C.lastMerge = { add: tot.add, upd: tot.upd };
+      if (tot.conf && tot.conf.length) C.conflicts = tot.conf.slice(0, 30).concat(C.conflicts || []).slice(0, 30);
+      saveCfg(); render();
+      if (!r.confirmed) setMsg('刚写上去时另一台设备也在写，已经再合并了一次；两台都在连续点的话，多同步一次就一致。');
+      else setMsg('');
       return 'ok';
     }).catch(function (err) {
-      C.lastErr = (err && err.message) || '同步失败';
-      C.perr = adviceFor(C.lastErr);
-      C.state = 'err'; saveCfg(); busy = false; paintSync();
+      busy = false;
+      var msg = (err && err.message) || String(err);
+      C.lastErr = msg; C.perr = adviceFor(msg); C.state = 'err'; C.dirty = true; saveCfg(); render();
       if (retryTimer) clearTimeout(retryTimer);
-      retryTimer = setTimeout(function () { retryTimer = null; syncNow(true); }, 60000);
+      retryTimer = setTimeout(function () { retryTimer = null; syncNow(true); }, 60000);   /* 断网/故障：一分钟后再来 */
       return 'err';
     });
   }
   function adviceFor(msg) {
-    if (/401|token/.test(msg)) return '下一步：重新生成只勾 Gists 读写权限的细粒度 token，再粘贴保存。';
-    if (/404/.test(msg)) return '下一步：核对 Gist 地址（或让另一台设备把它的 Gist id 发给你），确认这个 token 能读它。';
-    if (/403/.test(msg)) return '下一步：等一分钟再点「立即同步」；仍失败就换 token。';
-    if (/Failed to fetch|NetworkError|Load failed|network|fetch/i.test(msg)) return '下一步：这台设备的网络到不了 api.github.com（可能要走代理）。进度还在本机，能上网时会自动补同步。';
-    return '下一步：点「自检」看每一环卡在哪。';
+    msg = String(msg || '');
+    if (/连不上|Failed to fetch|NetworkError|Load failed|network|abort|fetch/i.test(msg)) return '下一步：这台设备现在到不了 textdb.dev（网络不通或要走代理）。进度一直在本机，联网后会自己补同步；急着换设备可以先用下面的「同步码」。';
+    if (/429|太频繁/.test(msg)) return '下一步：同步太勤了，等 1 分钟会自动重试，不用管。';
+    if (/413|太大/.test(msg)) return '下一步：这次要上传的内容太大。把某几节的笔记写短一点，或先点「生成同步码」保底。';
+    if (/5\d\d|暂时故障/.test(msg)) return '下一步：存储服务临时故障，等一会儿会自动重试，本机进度不受影响。';
+    return '下一步：点「自检」看断在哪一环；进度一直在本机，不会丢。';
   }
-  function createGist() {
-    if (!storeOk) { setMsg('这台设备不允许网页存数据，token 存不下来。'); return Promise.resolve('storage'); }
-    if (!hasToken()) { C.perr = '先填 token 并点「保存到本机」，再新建 Gist。'; C.state = 'err'; paintSync(); setMsg(C.perr); return Promise.resolve('notoken'); }
-    if (hasGist()) { setMsg('这台设备已经绑定 Gist ' + C.gistId + '，要换就先点「清除本机 token」。'); return Promise.resolve('hasgist'); }
-    if (!w.fetch) { setMsg('这个浏览器不支持自动同步'); return Promise.resolve('nofetch'); }
-    C.state = 'syncing'; C.perr = ''; paintSync();
-    var files = {}; files[GISTFILE] = { content: JSON.stringify(payload(), null, 1) };
-    return req('POST', '/gists', { description: 'Agent 工程学习进度（私有）', public: false, files: files }).then(function (g) {
-      C.gistId = g.id; C.lastSync = nowISO(); C.lastErr = ''; C.dirty = false; C.state = 'ok';
-      C.lastMerge = { add: 0, upd: 0, kept: 0 };
-      saveCfg(); setMsg('已新建私有 Gist，把这一串填到另一台设备：' + g.id);
-      paintSync(); render();
-      return 'ok';
-    }).catch(function (err) {
-      C.lastErr = (err && err.message) || '新建失败'; C.perr = adviceFor(C.lastErr); C.state = 'err';
-      saveCfg(); setMsg('新建 Gist 失败：' + C.lastErr + ' ' + C.perr); paintSync();
-      return 'err';
-    });
-  }
-  var GISTDESC = 'Agent 工程学习进度';
-  function bindOrCreate() {
-    if (!storeOk) { setMsg('这台设备不允许网页存数据，token 存不下来。'); return Promise.resolve('storage'); }
-    if (!hasToken()) { C.perr = '先填 token 并点「保存到本机」。'; C.state = 'err'; paintSync(); setMsg(C.perr); return Promise.resolve('notoken'); }
-    if (hasGist()) return syncNow();
-    if (!w.fetch) { setMsg('这个浏览器不支持自动同步'); return Promise.resolve('nofetch'); }
-    C.state = 'syncing'; C.perr = ''; paintSync();
-    setMsg('正在你的 GitHub 账号里找已有的「' + GISTDESC + '」Gist…');
-    return req('GET', '/gists?per_page=100', null, false).then(function (list) {
-      var hit = null;
-      (list || []).forEach(function (g) {
-        if (g && g.description && String(g.description).indexOf(GISTDESC) >= 0 && (!hit || (g.updated_at || '') > (hit.updated_at || ''))) hit = g;
+  /* 一次性：把以前存在私有 Gist 里的进度合并进来，再写进新的公共存储 */
+  function migrateGist() {
+    var o = oldCfg();
+    if (!o) { setMsg('这台设备以前没配过 Gist 同步，不用搬。'); return Promise.resolve('noold'); }
+    setMsg('正在从 Gist 拉取旧进度…（只读，不会动那个 Gist）');
+    return fetch(LEGACY_API + '/gists/' + o.gistId + '?per_page=1', { headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'token ' + o.token } })
+      .then(function (r) {
+        if (!r.ok) throw new Error('读旧 Gist 失败（HTTP ' + r.status + '，token 可能已过期）');
+        return r.json();
+      })
+      .then(function (g) {
+        var txt = (g.files && g.files[LEGACY_FILE] && g.files[LEGACY_FILE].content) || '';
+        var rem = parseDoc(txt);
+        var res = rem ? mergeRemote(rem) : { add: 0, upd: 0 };
+        C.dirty = true; saveCfg(); render();
+        setMsg('从 Gist 读到已完成 ' + Object.keys((rem && rem.d) || {}).length + ' 节，合并进本机：新增 ' + res.add + '，更新 ' + res.upd + '。正在写进新的公共存储…');
+        return syncNow(true).then(function () {
+          setMsg('搬完了：Gist 里的进度已合并并写进新的公共存储（新增 ' + res.add + '，更新 ' + res.upd + '）。原来那个 Gist 保持原样，以后不再用它。');
+          return 'migrated';
+        });
+      })
+      .catch(function (err) {
+        setMsg('搬家失败：' + ((err && err.message) || err) + '｜' + adviceFor((err && err.message) || ''));
+        return 'err';
       });
-      if (hit) {
-        C.gistId = hit.id; C.lastErr = ''; saveCfg();
-        setMsg('找到已有的 Gist（' + (hit.public ? '注意：这个是 public' : 'secret 私有') + '），正在拉取并与本机合并…');
-        paintSync();
-        return syncNow();
-      }
-      setMsg('账号里还没有这个 Gist，正在新建一个私有的…'); paintSync();
-      return createGist();
-    }).catch(function (err) {
-      C.lastErr = (err && err.message) || '查找 Gist 失败'; C.perr = adviceFor(C.lastErr); C.state = 'err';
-      saveCfg(); setMsg('查不到已有 Gist（' + C.lastErr + '），试着直接新建：'); paintSync();
-      return createGist();
-    });
   }
-  function gistIdFrom(s) {
-    s = String(s || '').trim(); if (!s) return '';
-    if (/^(ghp_|github_pat_)/.test(s)) return '';
-    var m = s.match(/\/([0-9a-f]{8,})/i) || s.match(/^([0-9a-f]{8,})$/i);
-    if (m) return m[1];
-    return /^[0-9a-zA-Z]{8,}$/.test(s) ? s : '';
+  function docIdFrom(raw) {
+    var s = String(raw || '').trim().replace(/^https?:\/\/[^/]+\/api\/data\//i, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
+    try { s = decodeURIComponent(s); } catch (e) { }
+    if (/^[A-Za-z0-9][A-Za-z0-9._-]{7,80}$/.test(s)) return s;
+    return '';
   }
   function setMsg(t) { var el = d.getElementById('syncMsg'); if (el) el.textContent = t || ''; }
 
@@ -293,56 +299,56 @@
   function selfCheck() {
     var out = [], ok = function (t) { out.push('✅ ' + t); }, bad = function (t) { out.push('⛔ ' + t); };
     out.push('自检 ' + VER + ' ｜ ' + timeOf(nowISO()));
-    storeOk ? ok('本机存储可写（进度和 token 能存住）') : bad('本机存储不可写：隐私模式或浏览器限制，进度和 token 都会丢。请换 Chrome/Edge 直接打开，或改用线上页面。');
-    hasToken() ? ok('token 已保存在本机（长度 ' + C.token.length + '，不显示内容）') : bad('还没有 token：粘贴后点「保存到本机」。');
-    hasGist() ? ok('已绑定私有 Gist ' + C.gistId) : bad('还没绑定 Gist：会自动找账号里同名的 Gist，找不到就新建一个私有 Gist。');
-    if (!w.fetch) { bad('这个浏览器不支持 fetch，无法自动同步（本机记录仍可用）。'); return paintDiag(out); }
-    if (!configured()) { bad('上面两条没齐，补齐后点「立即同步」。'); return paintDiag(out); }
-    return req('GET', '/gists/' + C.gistId, null, false).then(function (g) {
-      var rem = {};
-      try { rem = JSON.parse((g.files && g.files[GISTFILE] && g.files[GISTFILE].content) || '{}'); } catch (e) { }
-      out.push('✅ 能读到 Gist（' + (g.public ? '注意：它是 public 的' : 'secret/私有') + '），远端已完成 ' + Object.keys(rem.d || {}).length + ' 节，本机 ' + doneCount() + ' 节。');
-      var files = {}; files[GISTFILE] = { content: JSON.stringify(payload(), null, 1) };
-      return req('PATCH', '/gists/' + C.gistId, { files: files }, false).then(function () {
-        out.push('✅ 能写回 Gist（同步链路完整），本机与远端已合并且一致。');
-        C.lastSync = nowISO(); C.lastErr = ''; C.dirty = false; C.state = 'ok'; saveCfg(); render();
-      });
+    storeOk ? ok('本机存储可写（进度和设置能存住）') : bad('本机存储不可写：隐私模式或浏览器限制，进度会丢。请用 Chrome/Edge 打开，或改用线上页面。');
+    out.push('同步 ID：' + C.docId + (C.docId === DOCID ? '（内置，两台设备都不用填）' : '（自定义，另一台设备要填同一串）'));
+    out.push('远端地址：' + docUrl());
+    if (!w.fetch) { bad('这个浏览器不支持 fetch，无法自动同步（本机记录仍可用）。'); paintDiag(out); return Promise.resolve(out); }
+    return cloudRead().then(function (txt) {
+      var rem = parseDoc(txt);
+      out.push('✅ 能读到远端：里面已完成 ' + Object.keys((rem && rem.d) || {}).length + ' 节' + (rem ? '' : '（还是空的，第一次同步会把本机进度写上去）') + '，本机 ' + doneCount() + ' 节。');
+      return cloud(probeUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: nowISO(), from: C.devName }) })
+        .then(function () { return cloud(probeUrl(), { method: 'GET', headers: { 'Accept': 'application/json' }, cache: 'no-store' }); })
+        .then(function (t2) {
+          var p = parseDoc(t2);
+          if (p && p.from) ok('能写入能读回（用的是另建的自检 ID，不动你的进度）'); else bad('写进去了但读回来不对。');
+        });
+    }).then(function () {
+      return syncNow(true);
+    }).then(function () {
+      if (C.lastErr) bad('正式同步没跑通：' + C.lastErr + '｜' + (C.perr || ''));
+      else ok('完整链路跑通：本机与远端已合并且一致，上次同步 ' + timeOf(C.lastSync));
     }).catch(function (err) {
-      out.push('⛔ 读写失败：' + ((err && err.message) || err));
+      out.push('⛔ 失败：' + ((err && err.message) || err));
       out.push('→ ' + adviceFor((err && err.message) || ''));
-      C.lastErr = (err && err.message) || ''; C.state = 'err'; saveCfg(); paintSync();
     }).then(function () { paintDiag(out); });
   }
   function paintDiag(lines) {
     var dl = d.getElementById('diagList');
     if (dl) dl.innerHTML = '<div class="card"><h3>自检结果</h3>' + lines.map(function (x) { return '<div class="row">' + esc(x) + '</div>'; }).join('') + '</div>';
-    setMsg('点「立即同步」再试一次；仍失败就把这份自检结果发给助手。');
+    setMsg('看完这份自检就知道卡在哪一环；仍不对就把这几行发给助手。');
   }
 
   /* ---------- 状态显示 ---------- */
   function paintSync() {
     var line = d.getElementById('syncLine');
-    if (!line) return;
-    var txt, cls = 'ok';
-    if (!storeOk) { txt = '这台设备不让网页存数据：进度和 token 都存不住，请换 Chrome/Edge 或改用线上页面'; cls = 'bad'; }
-    else if (!hasToken() && !hasGist()) { txt = '第一步：填 token 并点「保存到本机」（本机已记 ' + doneCount() + ' 节，配置好会自动上传）'; }
-    else if (!hasToken()) { txt = '还差 token：粘一个只勾 gists 读写的细粒度 token，点「保存到本机」'; cls = 'warn'; }
-    else if (!hasGist()) { txt = '还差私有 Gist：正在自动绑定（有就找到，没有就新建）…点「立即同步」也能触发'; cls = 'warn'; }
-    else if (C.state === 'syncing') { txt = '正在同步…'; cls = 'warn'; }
-    else if (C.lastErr) { txt = '同步失败：' + C.lastErr + '｜' + (C.perr || ''); cls = 'bad'; }
-    else if (C.dirty) { txt = '有未推送改动，正在自动补同步（点「立即同步」可以催一下）'; cls = 'warn'; }
-    else if (C.lastSync) { txt = '已同步 · 上次 ' + timeOf(C.lastSync) + ' ｜ 本机 ' + doneCount() + ' 节已完成'; }
-    else { txt = '已配置，等待首次同步：点「立即同步」，或勾一节课就会自动触发'; cls = 'warn'; }
-    line.innerHTML = '<span class="pill ' + (cls === 'bad' ? 'due' : cls === 'warn' ? '' : 'ok') + '">' + esc(txt) + '</span>';
+    if (line) {
+      var txt, cls = 'ok';
+      if (!storeOk) { txt = '这台设备不让网页存数据：进度存不住，请换 Chrome/Edge 打开，或改用线上页面'; cls = 'bad'; }
+      else if (C.state === 'syncing') { txt = '正在同步…'; cls = 'warn'; }
+      else if (C.lastErr) { txt = '同步失败：' + C.lastErr + '｜' + (C.perr || ''); cls = 'bad'; }
+      else if (C.dirty) { txt = '有未推送改动，正在自动补同步（点「立即同步」可以催一下）'; cls = 'warn'; }
+      else if (C.lastSync) { txt = '已同步 · 上次 ' + timeOf(C.lastSync) + ' ｜ 本机 ' + doneCount() + ' 节已完成'; }
+      else { txt = '还没同步过：打开页面就会自动同步（本机已记 ' + doneCount() + ' 节）'; cls = 'warn'; }
+      line.innerHTML = '<span class="pill ' + (cls === 'bad' ? 'due' : cls === 'warn' ? '' : 'ok') + '">' + esc(txt) + '</span>';
+    }
     var meta = d.getElementById('syncMeta');
     if (meta) {
-      meta.textContent = '设备：' + (C.devName || '') + ' ｜ 私有 Gist：' + (C.gistId || '未设置')
-        + ' ｜ 上次同步：' + (C.lastSync ? timeOf(C.lastSync) : '—')
+      meta.textContent = '设备：' + (C.devName || '') + ' ｜ 上次同步：' + (C.lastSync ? timeOf(C.lastSync) : '—')
         + ' ｜ 未推送改动：' + (C.dirty ? '有' : '无')
         + (C.lastMerge ? ' ｜ 上次合并：新增 ' + C.lastMerge.add + '，更新 ' + C.lastMerge.upd : '');
     }
-    var gl = d.getElementById('gistLine');
-    if (gl) gl.textContent = C.gistId ? ('这一串要填到另一台设备：' + C.gistId) : '';
+    var dl0 = d.getElementById('docLine');
+    if (dl0) dl0.textContent = '同步 ID：' + C.docId + (C.docId === DOCID ? '（内置，两台设备都不用填）' : '（自定义：另一台设备要填同一串）');
     var dl = d.getElementById('conflictList');
     if (dl) {
       var cs = (C.conflicts || []).slice(0, 8);
@@ -355,12 +361,12 @@
     }
     var vline = d.getElementById('verLine');
     if (vline) vline.textContent = '页面版本 ' + VER;
-    var tk = d.getElementById('tokInput');
-    if (tk && d.activeElement !== tk) { tk.value = ''; tk.placeholder = hasToken() ? '已保存 token（重新粘贴可替换）' : '粘贴 GitHub 细粒度 token（只勾 gists 读写）'; }
-    var gi = d.getElementById('gistInput');
-    if (gi && d.activeElement !== gi && !gi.dataset.touched) gi.value = C.gistId || '';
     var dn = d.getElementById('devInput');
     if (dn && d.activeElement !== dn) dn.value = C.devName || '';
+    var di = d.getElementById('docInput');
+    if (di && d.activeElement !== di && !di.dataset.touched) di.value = (C.docId === DOCID ? '' : C.docId);
+    var gm = d.getElementById('gistMigrate');
+    if (gm) gm.hidden = !oldCfg();
     var btn = d.getElementById('syncNow');
     if (btn) btn.textContent = C.state === 'syncing' ? '同步中…' : '立即同步';
   }
@@ -425,7 +431,7 @@
       var L = M.filter(function (x) { return x.id === k; })[0] || { t: k, o: '' };
       return '<div class="card"><h3>' + L.o + '. ' + esc(L.t) + '</h3><div class="row">学到了：' + esc(S.rec[k].got || '—') + '</div><div class="row">卡在：' + esc(S.rec[k].stuck || '—') + '</div>' +
         '<p class="jumprow"><button class="btn ghost small" data-goto="' + k + '">回这一节</button></p></div>';
-    }).join('') || '<p class="sub">还没有学习记录。每节底部有两行手写框，写完自动存在本机、并同步到你的私有 Gist。</p>';
+    }).join('') || '<p class="sub">还没有学习记录。每节底部有两行手写框，写完自动存在本机、并同步到公共存储里那一份。</p>';
     addBackLinks();
     paintSync();
   }
@@ -508,29 +514,32 @@
         render();
       } catch (err) { d.getElementById('impMsg').textContent = '导入失败：' + err.message; }
     }
-    if (t.id === 'saveTok') {
-      var tk = d.getElementById('tokInput'), val = (tk.value || '').trim();
-      if (!val) { setMsg('先把 token 粘进去'); return; }
-      if (val.length < 20) { setMsg('这串太短，不像 GitHub token（细粒度 github_pat_ 开头、经典 ghp_ 开头）。真要用就再点一次「保存到本机」。'); if (val.length < 8) return; }
-      C.token = val; saveCfg(); tk.value = ''; tk.placeholder = '已保存 token（重新粘贴可替换）';
-      C.perr = ''; C.state = '';
-      if (hasGist()) { setMsg('token 已存在本机，正在同步…'); paintSync(); syncNow(); }
-      else { setMsg('token 已存在本机（只在这台设备）。正在自动绑定你的私有 Gist（有就找到，没有就新建）…'); paintSync(); bindOrCreate(); }
-    }
-    if (t.id === 'createGist') createGist();
+    if (t.id === 'syncNow') { setMsg(''); syncNow(); }
     if (t.id === 'selfCheck') selfCheck();
-    if (t.id === 'useGist') {
-      var gi = d.getElementById('gistInput'), raw = (gi.value || '').trim();
-      if (/^(ghp_|github_pat_)/.test(raw)) { setMsg('这看着像 token，不是 Gist 地址：token 填上面那一栏。'); return; }
-      var id = gistIdFrom(raw);
-      if (!id) { setMsg('没看懂这个 Gist 地址：直接粘 https://gist.github.com/… 整段，或那串 id。'); return; }
-      C.gistId = id; C.lastErr = ''; C.perr = ''; saveCfg(); gi.dataset.touched = '1';
-      setMsg('已绑定 Gist ' + id + '，正在同步…'); paintSync(); syncNow();
+    if (t.id === 'genDoc') {
+      var nid = 'abk46-' + randHex(12);
+      setDocId(nid); render(); setMsg('已换成新 ID：' + nid + '。把这一串抄到另一台设备「高级」里点「用这个 ID」，两台就同步到同一份了。');
+      syncNow(true);
     }
-    if (t.id === 'syncNow') { setMsg(''); if (!hasGist()) { setMsg('正在自动绑定私有 Gist（有就找到，没有就新建）…'); paintSync(); bindOrCreate(); return; } syncNow(); }
+    if (t.id === 'useDoc') {
+      var di = d.getElementById('docInput'), id = docIdFrom((di && di.value) || '');
+      if (!id) { setMsg('这串看着不对：同步 ID 是字母数字加短横线，至少 8 位（也可以直接粘远端地址）。'); return; }
+      setDocId(id); render(); setMsg('已换成这个 ID，正在同步…'); syncNow(true);
+    }
+    if (t.id === 'resetDoc') { setDocId(DOCID); render(); setMsg('已恢复内置 ID。两台设备都恢复内置，才会互相同步。'); syncNow(true); }
+    if (t.id === 'migrateGist') migrateGist();
     if (t.id === 'forgetSync') {
-      C.token = ''; C.gistId = ''; C.lastErr = ''; C.perr = ''; C.lastSync = ''; C.dirty = false; C.state = ''; C.lastMerge = null;
-      saveCfg(); setMsg('已清除本机的 token 和 Gist 绑定（本机进度还在，也还能用同步码搬家）。'); paintSync();
+      C.lastErr = ''; C.perr = ''; C.lastSync = ''; C.dirty = false; C.state = ''; C.lastMerge = null; C.conflicts = [];
+      saveCfg(); setMsg('已清空本机的同步状态（进度还在本机；下次打开页面会重新和远端对账）。'); paintSync();
+    }
+    if (t.id === 'expBtn') d.getElementById('expCode').value = code();
+    if (t.id === 'impMerge' || t.id === 'impOver') {
+      try {
+        var v = (d.getElementById('impCode') || {}).value || '';
+        if (t.id === 'impMerge') { var n = mergeCode(v); d.getElementById('impMsg').textContent = '已合并，新增 ' + n + ' 节完成记录。'; }
+        else { overwrite(v); d.getElementById('impMsg').textContent = '已按同步码整体覆盖。'; }
+        render();
+      } catch (err) { d.getElementById('impMsg').textContent = '导入失败：' + err.message; }
     }
     if (t.dataset && t.dataset.tab) { show(t.dataset.tab); }
   }
@@ -547,26 +556,26 @@
       touchRec(art.dataset.kp, t.classList.contains('rec-got') ? 'got' : 'stuck', t.value);
     }
     if (t.id === 'devInput') { C.devName = t.value || guessName(); saveCfg(); C.dirty = true; }
-    if (t.id === 'gistInput' || t.id === 'tokInput') t.dataset.touched = '1';
+    if (t.id === 'docInput') t.dataset.touched = '1';
   }
   d.addEventListener('click', onQuiz, false);
   d.addEventListener('click', onClick, false);
   d.addEventListener('input', onEdit, false);
   d.addEventListener('change', function (e) { if (e.target.id === 'devInput') { C.devName = e.target.value || guessName(); saveCfg(); paintSync(); } }, false);
-  if (d.addEventListener) d.addEventListener('visibilitychange', function () { if (!d.hidden && C.dirty && configured()) syncNow(true); }, false);
-  if (w.addEventListener) w.addEventListener('online', function () { if (C.dirty && configured()) syncNow(true); }, false);
+  if (d.addEventListener) d.addEventListener('visibilitychange', function () { if (!d.hidden) syncNow(true); }, false);
+  if (w.addEventListener) w.addEventListener('online', function () { syncNow(true); }, false);
   function boot() {
     render();
-    if (hasToken() && !hasGist()) setTimeout(function () { bindOrCreate(); }, 900);
-    else if (configured()) setTimeout(function () { if (C.dirty || !C.lastSync) syncNow(true); }, 1200);
-    setInterval(function () { if (C.dirty && configured()) syncNow(true); }, 60000);   /* 断网时留下来，联网自动补 */
+    setTimeout(function () { syncNow(true); }, 900);                       /* 打开页面就对一次账 */
+    setInterval(function () { if (C.dirty) syncNow(true); }, 90000);       /* 断网/失败时留下的改动，联网自动补 */
   }
   if (d.readyState !== 'loading') boot(); else d.addEventListener('DOMContentLoaded', boot);
   w.ABP = {
     VER: VER, state: S, cfg: C, save: save, saveCfg: saveCfg, render: render, paintSync: paintSync,
     markDone: markDone, finishReview: finishReview, code: code, merge: mergeCode, overwrite: overwrite,
-    mergeRemote: mergeRemote, payload: payload, syncNow: syncNow, createGist: createGist, selfCheck: selfCheck,
-    gistIdFrom: gistIdFrom, nextDue: nextDue, isDue: isDue, show: show, reveal: reveal, dateOf: dateOf,
-    adviceFor: adviceFor, setMsg: setMsg, pushSoon: pushSoon, doneCount: doneCount, bindOrCreate: bindOrCreate
+    mergeRemote: mergeRemote, payload: payload, syncNow: syncNow, selfCheck: selfCheck, docUrl: docUrl,
+    docIdFrom: docIdFrom, setDocId: setDocId, migrateGist: migrateGist, oldCfg: oldCfg, DOCID: DOCID, STORE: STORE,
+    nextDue: nextDue, isDue: isDue, show: show, reveal: reveal, dateOf: dateOf, cloudRead: cloudRead,
+    adviceFor: adviceFor, setMsg: setMsg, pushSoon: pushSoon, doneCount: doneCount, randHex: randHex
   };
 })(window, document);
