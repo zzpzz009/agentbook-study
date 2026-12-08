@@ -599,39 +599,26 @@ window.LESSON_META=[1,2,3,4,5,6].map(function(n){return {id:'KP0'+n,o:String(n),
 </script>
 <script>
 var E2E='abk46-e2e-11772367de16', TOPIC='abk8-h-f4bfbb4a12', ROLE=(location.hash||'#A').slice(1);
-var lines=[],out=document.getElementById('out');
-function say(s){ lines.push(s); out.textContent=lines.join('\n'); }
+function say(s){ document.getElementById('out').textContent += s+'\n'; }
 function push(s){ try{ fetch('https://ntfy.sh/'+TOPIC,{method:'POST',headers:{'Content-Type':'text/plain'},body:('['+ROLE+'] '+s).slice(0,1800)}); }catch(e){} }
-function dump(tag){
-  var st=ABP.state, cfg=ABP.cfg;
-  var done=Object.keys(st.d).sort().join(',');
-  return tag+' done='+(done||'-')+' lastSync='+(cfg.lastSync||'-')+' err='+(cfg.lastErr||'-')+' dirty='+cfg.dirty+' doc='+cfg.docId;
-}
+function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+function dump(tag){ var st=ABP.state,c=ABP.cfg;
+  return tag+' done='+(Object.keys(st.d).sort().join(',')||'-')+' lastSync='+(c.lastSync||'-')+' err='+(c.lastErr||'-')+' advice='+(c.perr||'-').slice(0,60)+' dirty='+c.dirty; }
+async function settle(maxMs){ var t0=Date.now(),stable=0;
+  while(Date.now()-t0<maxMs){ await sleep(500);
+    if(ABP.cfg.state!=='syncing'){ stable++; if(stable>=2) return ABP.cfg.lastErr?('err:'+ABP.cfg.lastErr):'ok'; } else stable=0; }
+  return 'timeout:state='+ABP.cfg.state; }
 (async function(){
-  ABP.setDocId(E2E);                       /* 用专用测试 ID，不动用户的正式进度 */
-  say('role='+ROLE+' builtin='+ABP.DOCID+' e2e='+E2E+' store='+ABP.STORE);
-  push('HEAD role='+ROLE+' ver='+ABP.VER+' store='+ABP.STORE+' builtin='+ABP.DOCID+' e2e='+E2E);
-  await new Promise(function(r){ setTimeout(r,1400); });      /* 等 boot 自动同步 */
-  say(dump('boot')); push(dump('boot'));
-  if(ROLE==='A'){ ABP.markDone('KP01',true); ABP.markDone('KP02',true); }
-  if(ROLE==='B'){ await ABP.syncNow(true); }
-  if(ROLE==='C'){ await ABP.syncNow(true); }
-  if(ROLE==='B'){ ABP.markDone('KP03',true); }
-  await new Promise(function(r){ setTimeout(r,800); });
-  await ABP.syncNow(true);
-  await new Promise(function(r){ setTimeout(r,1200); });
-  say(dump('after')); push(dump('after'));
-  var rl=document.getElementById('syncLine').textContent; push('line='+rl);
-  await ABP.selfCheck();
-  await new Promise(function(r){ setTimeout(r,1500); });
-  var diag=(document.getElementById('diagList').textContent||'').replace(/\s+/g,' ').slice(0,700);
-  push('DIAG '+diag);
-  /* 只读探一下内置 ID：确认正式那份地址可用（不写） */
-  try{
-    var t=await ABP.cloudRead();
-    push('builtin-read ok bytes='+String(t||'').length+' parsed='+(t?('done='+Object.keys((JSON.parse(t).d)||{}).length):'empty'));
-  }catch(e){ push('builtin-read FAIL '+e.message); }
+  ABP.setDocId(E2E);
+  say('role='+ROLE+' ver='+ABP.VER+' e2e='+E2E);
+  push('HEAD role='+ROLE+' ver='+ABP.VER+' store='+ABP.STORE+' e2e='+E2E);
+  var s0=await settle(40000); push('boot '+s0); push('boot '+dump(''));
+  if(ROLE==='A'){ ABP.markDone('KP01',true); ABP.markDone('KP02',true); await sleep(1000); var s1=await settle(40000); push('write '+s1); push('write '+dump('')); }
+  if(ROLE==='B'){ var s2=await settle(40000); push('pull '+s2); push('pull '+dump('')); ABP.markDone('KP03',true); await sleep(1000); var s3=await settle(40000); push('write '+s3); push('write '+dump('')); }
+  if(ROLE==='C'){ var s4=await settle(40000); push('pull '+s4); push('pull '+dump('')); }
+  push('line='+document.getElementById('syncLine').textContent);
+  await ABP.selfCheck(); await sleep(3000);
+  push('DIAG '+(document.getElementById('diagList').textContent||'').replace(/\s+/g,' ').slice(0,600));
   push('DONE '+ROLE);
-  say('DONE');
 })();
 </script></body></html>
