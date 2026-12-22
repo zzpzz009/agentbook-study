@@ -12,6 +12,8 @@
 <p>动作空间（action space）的设计就是回答“允许它做哪些动作”：点击、输入、滚动、快捷键、拖拽……动作越原子，组合越灵活，但也越需要显式地拼步骤。</p>
 <p>更稳的做法是用语义定位：不说“点 (420, 310)”，而说“点标题为‘保存’的按钮”。这就要靠视觉定位（Grounding）——把语言描述对上屏幕上的具体元素。</p>
 <p>Grounding 难在界面没有标准字典：同一个按钮在不同产品里长得完全不同，图标还可能只有图没有字。</p>
+<p>还有一条容易被忽略的区分：浏览器资料的持久化，不等于当前观测的有效期。远程浏览器暂停后恢复，新建的同源页面仍能读到之前保存的 localStorage，但旧 CDP 客户端里的元素引用早已失效。</p>
+<p>所以执行层要在连接断开时让缓存的元素编号与观测一起失效，重连后重新核对页面、重建编号映射，再决定下一步；对结果不确定的提交动作，先去核对业务状态，而不是拿恢复前的截图重复提交一遍。</p>
 <p>因果一句话：可靠的 Computer Use 靠的是“先确认眼前是不是我以为的那个界面”，而不是靠记住上次的坐标。</p>
   <div class="terms"><div><b>Computer Use</b>（电脑操作）——Agent 通过屏幕与键鼠操作图形界面。</div><div><b>动作空间</b>（action space）——允许 Agent 执行的动作集合。</div><div><b>视觉定位</b>（Grounding）——把文字描述对应到屏幕上的具体元素。</div><div><b>感知—思考—行动</b>（perceive-think-act）——看、想、做三步循环。</div></div>
   <figure><img src="../assets/images/fig6-12.svg" alt="图6-12 Computer Use Agent 的感知-思考-行动循环" loading="lazy"><figcaption>图6-12 Computer Use Agent 的感知-思考-行动循环</figcaption></figure>
@@ -30,7 +32,7 @@
     <label><input type="checkbox" class="done" data-kp="KP32"> 标记学完</label>
     <button class="btn donebtn" data-kp="KP32">✓ 学完这一节</button>
   </p>
-  <div class="nav-links">主资料：第 6 章 §Computer Use、§动作空间设计、§视觉定位（book/chapter6.md L581–667）<br>看不懂、想换个说法、想结合你自己的项目——直接问老师（把这一节的名字报给它就行）。</div>
+  <div class="nav-links">主资料：第 6 章 §Computer Use、§动作空间设计、§视觉定位（book/chapter6.md L581–669）<br>看不懂、想换个说法、想结合你自己的项目——直接问老师（把这一节的名字报给它就行）。</div>
   <div class="nav-links">速查：<a href="../reference/ref-tools.html">速查：工具、MCP 与 Computer Use</a></div>
   <div class="nav-links"><a href="0034-语音范式与工具路由.html">← 上一节</a> <a href="0036-评估任务解剖与-pass-k-pass-k.html">下一节 →</a> <a href="../index.html#l-KP32">回总目录</a></div>
 </article>
