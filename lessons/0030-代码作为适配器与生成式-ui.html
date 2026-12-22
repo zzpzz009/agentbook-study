@@ -12,6 +12,10 @@
 <p>第二块是生成式 UI：界面不再全靠事先写死，而是按当前数据和任务临时生成。好处是贴合场景，代价是要控制好它能生成什么。</p>
 <p>第三块是 Agent 自举（bootstrapping）：让 Agent 写代码去改进自己的工具链。它能放大效率，但也最需要护栏，因为改的是自己的手脚。</p>
 <p>因果串起来：代码在这里承担“翻译”和“装配”的职责，把已有服务组合成新的任务流程。翻译错一个单位，后面全错。</p>
+<p>教材里的自适应日志解析实验正好演示了这种“看起来跑通”的风险：两个日志进程各输出三条样本（竖线分隔与嵌套括号两种格式），初始解析器读不了，系统把样本、报错和必需字段名交给模型生成两个解析函数，自动测试检查每条样本是否解析出全部必需字段且值不为空，热加载后重新解析原先失败的 6 条混合日志，确实都跑通了。</p>
+<p>但这次运行也划出了检验的边界：生成、测试和重新解析用的是同一批日志，测试只查字段非空、不核对字段值，也没有拿模型没见过的日志去试，所以它说明不了解析器能应对多大的格式变化。</p>
+<p>更典型的是时间基准：竖线格式的时间戳比括号格式快了 8 小时——产生日志的脚本按本地时间输出，末尾却标着表示 UTC 的 Z。自动测试和视觉审核都没发现这个问题，配套代码已改为按 UTC 输出。</p>
+<p>所以自举这条路的护栏要写实：解析器能应对多大的格式变化，测试有没有核对字段值和时区，视觉审核能不能拿到原始日志做逐行核对——这些都得在验收里问一句。</p>
   <div class="terms"><div><b>适配器</b>（adapter）——把不同系统的接口与数据格式互相转换的代码。</div><div><b>单位换算</b>（unit conversion）——如分与元之间的换算，最常见的静默错误来源。</div><div><b>生成式 UI</b>（generative UI）——按当前任务临时生成界面，而非全部预先写死。</div><div><b>自举</b>（bootstrapping）——让 Agent 写代码改进自己的工具链。</div></div>
   <figure><img src="../assets/images/fig5-7.svg" alt="图5-7 生产日志智能诊断流水线" loading="lazy"><figcaption>图5-7 生产日志智能诊断流水线</figcaption></figure>
 <figure><img src="../assets/images/fig5-8.svg" alt="图5-8 从机票表单到完整行程" loading="lazy"><figcaption>图5-8 从机票表单到完整行程</figcaption></figure>
@@ -30,7 +34,7 @@
     <label><input type="checkbox" class="done" data-kp="KP30"> 标记学完</label>
     <button class="btn donebtn" data-kp="KP30">✓ 学完这一节</button>
   </p>
-  <div class="nav-links">主资料：第 5 章 §代码作为系统适配器、§生成式 UI、§Agent 自举（book/chapter5.md L614–826）<br>看不懂、想换个说法、想结合你自己的项目——直接问老师（把这一节的名字报给它就行）。</div>
+  <div class="nav-links">主资料：第 5 章 §代码作为系统适配器、§生成式 UI、§Agent 自举（book/chapter5.md L618–830）<br>看不懂、想换个说法、想结合你自己的项目——直接问老师（把这一节的名字报给它就行）。</div>
   <div class="nav-links">速查：<a href="../reference/ref-coding.html">速查：让 Agent 写代码，但别让它乱动你的电脑</a></div>
   <div class="nav-links"><a href="0029-代码驱动多媒体生成.html">← 上一节</a> <a href="0031-沙盒改表-在用户电脑上跑生成代码.html">下一节 →</a> <a href="../index.html#l-KP30">回总目录</a></div>
 </article>
