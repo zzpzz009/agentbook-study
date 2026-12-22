@@ -891,9 +891,11 @@ print(llm(prompt + "\n问题：" + query))</code></pre><p class="win">跑出来�
   <p>回看最初的销售表：即使用户只要一份报告，Agent 也可以先写个程序，统一商品标识、分组统计，再针对一个商品从原表重算退货率。</p>
 <p>但这里埋着一个陷阱。某商品卖出十件，分在两张订单里，只有一张订单退了一件。按件数算是 1/10；按“发生过退货的订单”算却是 1/2。两种算法都能跑成功，只有先确认口径，才知道哪个数回答了用户的问题。</p>
 <p>所以代码的第一个身份是思考工具：把口径写进可执行的形式，跑一遍就知道差别在哪。空想很难发现“件数”和“订单数”是两种不同的分母。</p>
-<p>第二个身份是业务规则的约束。把“必须核对退款金额”这类规则写成程序里的检查，而不是写在提示词里求模型遵守。代码会强制执行，提示词只是请求。</p>
-<p>第三个好处是可复用：这段程序在下期数据到来时能直接重跑，不必再让模型临场发挥。</p>
-<p>这个“生成、执行、验证”的循环还能延伸到内容制作、业务系统集成等场景。因果很简单：能跑的程序把“看起来对”变成了“算出来是什么”。</p>
+<p>第二个身份是业务规则的约束。把“必须核对退款金额”这类规则写成程序里的检查，而不是写在提示词里求模型遵守。代码会强制执行，提示词只是请求。教材里的做法是把裁决放进执行接口：服务端自己读订单事实、用自己的时钟算时间窗口，模型填的“预期可退”只留档供比对，不参与裁决。</p>
+<p>这里有个反直觉的结果。60 个航空退款案例里，控制组正确处理 57 例，代码化组 55 例，配对检验 p=0.6875，差异并不显著——“把规则写进代码就能提高正确率”这个假设并没有被支持。两组都没有把钱退给不该退的乘客；代码化组唯一一次对不可退订单发起取消，是被执行层拦下的，而它 50 次取消调用里填写的退款资格判断全部与数据库一致。</p>
+<p>失分都出在“该退却没退”上：控制组 3 例（1 例把下单 5 小时误判成超过 24 小时，2 例判断可退后只问乘客是否继续），代码化组 5 例（2 例判断可退却没有调用取消，3 例照抄了查询工具说明里的示例编号）。每题只有一轮对话，问完有没有下文也算失败；而且 60 例里 54 例应退，全部退光也才 54 分，留给执行层校验的检验机会本来就不多。</p>
+<p>所以该记住的不是“代码化规则能提高正确率”，而是“代码化规则守住了底线”——拦住会造成实际损失的错误操作。剩下的仍然是模型的活：把判断变成行动，别在第一次没说清楚时就停下来。</p>
+<p>第三个好处是可复用：这段程序在下期数据到来时能直接重跑，不必再让模型临场发挥。这个“生成、执行、验证”的循环还能延伸到内容制作、业务系统集成等场景。因果很简单：能跑的程序把“看起来对”变成了“算出来是什么”。</p>
   <div class="terms"><div><b>元能力</b>（meta-ability）——能生成其他能力的底层能力，这里指写代码。</div><div><b>统计口径</b>（definition of metrics）——同一个词指哪种分母或范围，必须先约定。</div><div><b>强制约束</b>（enforced constraint）——写在程序里、必然执行的检查。</div></div>
   
   
@@ -908,7 +910,7 @@ print(llm(prompt + "\n问题：" + query))</code></pre><p class="win">跑出来�
     <label><input type="checkbox" class="done" data-kp="KP28"> 标记学完</label>
     <button class="btn donebtn" data-kp="KP28">✓ 学完这一节</button>
   </p>
-  <div class="nav-links">主资料：第 5 章 §代码：通用 Agent 的元能力、§代码作为思考工具、§业务规则约束（book/chapter5.md L379–518）<br>看不懂、想换个说法、想结合你自己的项目——直接问老师（把这一节的名字报给它就行）。</div>
+  <div class="nav-links">主资料：第 5 章 §代码：通用 Agent 的元能力、§代码作为思考工具、§业务规则约束（book/chapter5.md L379–520）<br>看不懂、想换个说法、想结合你自己的项目——直接问老师（把这一节的名字报给它就行）。</div>
   <div class="nav-links">速查：<a href="#ref-coding">速查：让 Agent 写代码，但别让它乱动你的电脑</a></div>
   
 </article>
@@ -922,6 +924,10 @@ print(llm(prompt + "\n问题：" + query))</code></pre><p class="win">跑出来�
 <p>比喻：这就像用菜谱做菜，而不是每次凭手感。想改咸淡，改一处调料量，不必重做整桌。</p>
 <p>程序化生成适合有结构、需要反复修改的内容。图形界面则给了你直接查看和局部操作的地方。两者不冲突，可以配合：代码出初稿，界面里微调。</p>
 <p>举个具体场景：学术报告要把论文里的问题、方法、实验、结论组织成逐页展开的讲解。用代码生成，改一处顺序或配色，整套幻灯片同步更新。</p>
+<p>改对了文字和图片，排版仍可能出错：给图加两行说明，编译能通过，文字却可能压住坐标轴。所以教材把这一步交给提议者—审核者分工——提议者规划讲解结构并写源码，审核者渲染出图，用视觉模型检查文字溢出、内容拥挤、图片尺寸、可读性和布局，再把带页码、问题类型、严重程度和修改建议的结构化反馈回传。</p>
+<p>分工的收益在上下文：审核者每轮只看当前截图加完整评分规则，提议者只留源码、修改目标和文本反馈，页面图像不进主轨迹。</p>
+<p>教材里做过同模型对照：单 Agent 自审把历次截图留在同一段对话里，分工方案每轮只看最新截图。两份最终文稿在同一评分流程里都是 95 分；峰值输入分工约 2.4 万 token，单 Agent 约 9.3 万 token，单 Agent 看图改了 3 次，分工方案首轮就通过。另两次提示词略有不同的完整运行里，分工方案峰值输入同样更低，但评分和总用量没有稳定高下。</p>
+<p>这次对照也暴露了漏检：两份 95 分的成稿里，三张原图所在页的图注都被页面底边裁掉，评审完全没报告——原因是图片限高加标题超出了页面高度，配套代码已调低限高。教训是渲染后的截图必须真的看，评分高不等于版面都对。</p>
   <div class="terms"><div><b>程序化生成</b>（programmatic generation）——用代码描述结构，由渲染工具产出成品。</div><div><b>标记语言</b>（markup language）——用标签描述结构与样式的文本，如 HTML。</div><div><b>渲染</b>（rendering）——把描述转成最终可见的页面或文档。</div></div>
   <figure><img src="assets/images/fig5-5.svg" alt="图5-5 PPT 生成的提议者-审核者机制" loading="lazy"><figcaption>图5-5 PPT 生成的提议者-审核者机制</figcaption></figure>
 <figure><img src="assets/images/fig5-6.svg" alt="图5-6 论文到讲解视频的端到端流水线" loading="lazy"><figcaption>图5-6 论文到讲解视频的端到端流水线</figcaption></figure>
@@ -940,7 +946,7 @@ print(llm(prompt + "\n问题：" + query))</code></pre><p class="win">跑出来�
     <label><input type="checkbox" class="done" data-kp="KP29"> 标记学完</label>
     <button class="btn donebtn" data-kp="KP29">✓ 学完这一节</button>
   </p>
-  <div class="nav-links">主资料：第 5 章 §代码驱动的多媒体生成（book/chapter5.md L519–613）<br>看不懂、想换个说法、想结合你自己的项目——直接问老师（把这一节的名字报给它就行）。</div>
+  <div class="nav-links">主资料：第 5 章 §代码驱动的多媒体生成（book/chapter5.md L521–617）<br>看不懂、想换个说法、想结合你自己的项目——直接问老师（把这一节的名字报给它就行）。</div>
   <div class="nav-links">速查：<a href="#ref-coding">速查：让 Agent 写代码，但别让它乱动你的电脑</a></div>
   
 </article>
@@ -954,6 +960,10 @@ print(llm(prompt + "\n问题：" + query))</code></pre><p class="win">跑出来�
 <p>第二块是生成式 UI：界面不再全靠事先写死，而是按当前数据和任务临时生成。好处是贴合场景，代价是要控制好它能生成什么。</p>
 <p>第三块是 Agent 自举（bootstrapping）：让 Agent 写代码去改进自己的工具链。它能放大效率，但也最需要护栏，因为改的是自己的手脚。</p>
 <p>因果串起来：代码在这里承担“翻译”和“装配”的职责，把已有服务组合成新的任务流程。翻译错一个单位，后面全错。</p>
+<p>教材里的自适应日志解析实验正好演示了这种“看起来跑通”的风险：两个日志进程各输出三条样本（竖线分隔与嵌套括号两种格式），初始解析器读不了，系统把样本、报错和必需字段名交给模型生成两个解析函数，自动测试检查每条样本是否解析出全部必需字段且值不为空，热加载后重新解析原先失败的 6 条混合日志，确实都跑通了。</p>
+<p>但这次运行也划出了检验的边界：生成、测试和重新解析用的是同一批日志，测试只查字段非空、不核对字段值，也没有拿模型没见过的日志去试，所以它说明不了解析器能应对多大的格式变化。</p>
+<p>更典型的是时间基准：竖线格式的时间戳比括号格式快了 8 小时——产生日志的脚本按本地时间输出，末尾却标着表示 UTC 的 Z。自动测试和视觉审核都没发现这个问题，配套代码已改为按 UTC 输出。</p>
+<p>所以自举这条路的护栏要写实：解析器能应对多大的格式变化，测试有没有核对字段值和时区，视觉审核能不能拿到原始日志做逐行核对——这些都得在验收里问一句。</p>
   <div class="terms"><div><b>适配器</b>（adapter）——把不同系统的接口与数据格式互相转换的代码。</div><div><b>单位换算</b>（unit conversion）——如分与元之间的换算，最常见的静默错误来源。</div><div><b>生成式 UI</b>（generative UI）——按当前任务临时生成界面，而非全部预先写死。</div><div><b>自举</b>（bootstrapping）——让 Agent 写代码改进自己的工具链。</div></div>
   <figure><img src="assets/images/fig5-7.svg" alt="图5-7 生产日志智能诊断流水线" loading="lazy"><figcaption>图5-7 生产日志智能诊断流水线</figcaption></figure>
 <figure><img src="assets/images/fig5-8.svg" alt="图5-8 从机票表单到完整行程" loading="lazy"><figcaption>图5-8 从机票表单到完整行程</figcaption></figure>
@@ -972,7 +982,7 @@ print(llm(prompt + "\n问题：" + query))</code></pre><p class="win">跑出来�
     <label><input type="checkbox" class="done" data-kp="KP30"> 标记学完</label>
     <button class="btn donebtn" data-kp="KP30">✓ 学完这一节</button>
   </p>
-  <div class="nav-links">主资料：第 5 章 §代码作为系统适配器、§生成式 UI、§Agent 自举（book/chapter5.md L614–826）<br>看不懂、想换个说法、想结合你自己的项目——直接问老师（把这一节的名字报给它就行）。</div>
+  <div class="nav-links">主资料：第 5 章 §代码作为系统适配器、§生成式 UI、§Agent 自举（book/chapter5.md L618–830）<br>看不懂、想换个说法、想结合你自己的项目——直接问老师（把这一节的名字报给它就行）。</div>
   <div class="nav-links">速查：<a href="#ref-coding">速查：让 Agent 写代码，但别让它乱动你的电脑</a></div>
   
 </article>
@@ -1002,7 +1012,7 @@ print(llm(prompt + "\n问题：" + query))</code></pre><p class="win">跑出来�
     <label><input type="checkbox" class="done" data-kp="KP44"> 标记学完</label>
     <button class="btn donebtn" data-kp="KP44">✓ 学完这一节</button>
   </p>
-  <div class="nav-links">主资料：第 5 章 §在用户电脑上运行生成的代码（book/chapter5.md L827–853）<br>看不懂、想换个说法、想结合你自己的项目——直接问老师（把这一节的名字报给它就行）。</div>
+  <div class="nav-links">主资料：第 5 章 §在用户电脑上运行生成的代码（book/chapter5.md L831–857）<br>看不懂、想换个说法、想结合你自己的项目——直接问老师（把这一节的名字报给它就行）。</div>
   <div class="nav-links">速查：<a href="#ref-coding">速查：让 Agent 写代码，但别让它乱动你的电脑</a> <a href="#ref-safe">速查：安全、护栏与注入防御</a></div>
   
 </article>
@@ -1108,6 +1118,8 @@ print(llm(prompt + "\n问题：" + query))</code></pre><p class="win">跑出来�
 <p>动作空间（action space）的设计就是回答“允许它做哪些动作”：点击、输入、滚动、快捷键、拖拽……动作越原子，组合越灵活，但也越需要显式地拼步骤。</p>
 <p>更稳的做法是用语义定位：不说“点 (420, 310)”，而说“点标题为‘保存’的按钮”。这就要靠视觉定位（Grounding）——把语言描述对上屏幕上的具体元素。</p>
 <p>Grounding 难在界面没有标准字典：同一个按钮在不同产品里长得完全不同，图标还可能只有图没有字。</p>
+<p>还有一条容易被忽略的区分：浏览器资料的持久化，不等于当前观测的有效期。远程浏览器暂停后恢复，新建的同源页面仍能读到之前保存的 localStorage，但旧 CDP 客户端里的元素引用早已失效。</p>
+<p>所以执行层要在连接断开时让缓存的元素编号与观测一起失效，重连后重新核对页面、重建编号映射，再决定下一步；对结果不确定的提交动作，先去核对业务状态，而不是拿恢复前的截图重复提交一遍。</p>
 <p>因果一句话：可靠的 Computer Use 靠的是“先确认眼前是不是我以为的那个界面”，而不是靠记住上次的坐标。</p>
   <div class="terms"><div><b>Computer Use</b>（电脑操作）——Agent 通过屏幕与键鼠操作图形界面。</div><div><b>动作空间</b>（action space）——允许 Agent 执行的动作集合。</div><div><b>视觉定位</b>（Grounding）——把文字描述对应到屏幕上的具体元素。</div><div><b>感知—思考—行动</b>（perceive-think-act）——看、想、做三步循环。</div></div>
   <figure><img src="assets/images/fig6-12.svg" alt="图6-12 Computer Use Agent 的感知-思考-行动循环" loading="lazy"><figcaption>图6-12 Computer Use Agent 的感知-思考-行动循环</figcaption></figure>
@@ -1126,7 +1138,7 @@ print(llm(prompt + "\n问题：" + query))</code></pre><p class="win">跑出来�
     <label><input type="checkbox" class="done" data-kp="KP32"> 标记学完</label>
     <button class="btn donebtn" data-kp="KP32">✓ 学完这一节</button>
   </p>
-  <div class="nav-links">主资料：第 6 章 §Computer Use、§动作空间设计、§视觉定位（book/chapter6.md L581–667）<br>看不懂、想换个说法、想结合你自己的项目——直接问老师（把这一节的名字报给它就行）。</div>
+  <div class="nav-links">主资料：第 6 章 §Computer Use、§动作空间设计、§视觉定位（book/chapter6.md L581–669）<br>看不懂、想换个说法、想结合你自己的项目——直接问老师（把这一节的名字报给它就行）。</div>
   <div class="nav-links">速查：<a href="#ref-tools">速查：工具、MCP 与 Computer Use</a></div>
   
 </article>
